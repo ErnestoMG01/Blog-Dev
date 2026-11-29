@@ -300,8 +300,8 @@ const Contact = () => {
         <h2>CONSTRUYAMOS<br /><em>ALGO.</em></h2>
         <p>¿Tienes un proyecto, una idea o una pregunta?<br />Hablemos.</p>
         <div className="contact-links">
-          <TextLink href="mailto:hello@example.com">Escríbeme</TextLink>
-          <TextLink href="#contact">GitHub</TextLink>
+          <TextLink href="mailto:mg.ernesto.ids@gmail.com">Escríbeme</TextLink>
+          <TextLink href="https://github.com/ErnestoMG01?tab=repositories">Repositorios GitHub</TextLink>
         </div>
       </div>
       <form className="contact-form" onSubmit={onSubmit}>
@@ -312,7 +312,7 @@ const Contact = () => {
         </label>
         <label>
           <span>Correo</span>
-          <input name="email" type="email" placeholder="you@example.com" required />
+          <input name="email" type="email" placeholder="correo@dominio.com" required />
         </label>
         <label>
           <span>Mensaje</span>
@@ -392,7 +392,7 @@ export default function LandingPage() {
       <footer>
         <div className="footer-name">ERNESTO<span>Estudiante de Ingeniería de Software / Desarrollador</span></div>
         <div className="footer-links"><a href="#blog">Blog</a><a href="#projects">Proyectos</a><a href="#about">Sobre mí</a><a href="#contact">Contacto</a></div>
-        <div className="footer-links"><a href="#contact">GitHub</a><a href="#contact">LinkedIn</a><a href="mailto:hello@example.com">Correo</a></div>
+        <div className="footer-links"><a href="https://github.com/ErnestoMG01?tab=repositories" target="_blank" rel="noreferrer noopener">Repositorios GitHub</a><a href="mailto:mg.ernesto.ids@gmail.com">mg.ernesto.ids@gmail.com</a></div>
         <div className="footer-note"><span>Nos vemos en el próximo recorrido.</span><small>© 2026 ERNESTO</small></div>
       </footer>
       <div className="custom-cursor" ref={cursorRef}><Arrow /></div>

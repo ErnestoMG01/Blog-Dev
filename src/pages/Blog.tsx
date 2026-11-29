@@ -1,831 +1,892 @@
-import { FormEvent, useEffect, useRef, useState } from "react"
+import {
+  type CSSProperties,
+  type FormEvent,
+  type MouseEvent,
+  type PointerEvent,
+  useEffect,
+  useMemo,
+  useState,
+} from "react";
+import { Link, useNavigate, useParams } from "react-router-dom";
+import BlockProgress from "../components/BlockProgress";
+import ProgressRail from "../components/ProgressRail";
+import SEO from "../components/SEO";
+import { portfolioService } from "../api/portfolio.service";
+import { postsService, type Post } from "../api/posts.service";
+import {
+  DEFAULT_MANAGED_LANDINGS,
+  DEFAULT_PORTFOLIO_SECTIONS,
+  type ManagedLanding,
+  type PortfolioItem,
+  type PortfolioSection,
+} from "../types/portfolio";
 
-const assetPath = (fileName: string) =>
-  `${import.meta.env.BASE_URL}assets/${fileName}`
+const assetPath = (fileName: string) => `${import.meta.env.BASE_URL}assets/${fileName}`;
 
-type LinkProps = {
-  href: string
-  children: React.ReactNode
-  className?: string
-}
-
-const Arrow = ({
-  className = "",
-  light = false,
-}: {
-  className?: string
-  light?: boolean
-}) => (
-  <img
-    className={className}
-    src={assetPath(light ? "eed1b.svg" : "6bcaa.svg")}
-    alt=""
-    aria-hidden="true"
-  />
-)
-
-const Scribble = ({ className = "" }: { className?: string }) => (
-  <img
-    className={className}
-    src={assetPath("82c0f.svg")}
-    alt=""
-    aria-hidden="true"
-  />
-)
-
-const TextLink = ({ href, children, className = "" }: LinkProps) => (
-  <a className={`text-link ${className}`} href={href}>
-    <span>{children}</span>
-    <Arrow light={className.includes("light-link")} />
-  </a>
-)
-
-const Skyline = () => (
-  <img
-    className="skyline"
-    src={assetPath("90333.svg")}
-    alt=""
-    aria-hidden="true"
-  />
-)
-
-const Portrait = () => (
-  <div
-    className="portrait-wrap"
-    aria-label="Retrato personal integrado en la ilustración"
-  >
-    <div className="portrait-sun" />
-    <div className="portrait-cutout">
-      <img src={assetPath("2f3c7.png")} alt="Retrato de Ernesto Montes" />
-      <span className="portrait-halftone" aria-hidden="true" />
-      <span className="photo-label">
-        CREANDO
-        <br />
-        EN PROCESO
-      </span>
-    </div>
-    <img
-      className="portrait-outline"
-      src={assetPath("17ead.svg")}
-      alt=""
-      aria-hidden="true"
-    />
-  </div>
-)
-
-const Hero = () => (
-  <section className="hero-scroll" id="top">
-    <div className="hero-stage">
-      <div className="hero-sky layer-sky">
-        <span className="sun-disc" />
-        <span className="cloud cloud-one" />
-        <span className="cloud cloud-two" />
-        <span className="cloud cloud-three" />
-      </div>
-      <div className="layer-city">
-        <Skyline />
-      </div>
-      <div className="hero-cables layer-architecture">
-        <span />
-        <span />
-        <span />
-      </div>
-      <div className="hero-sign sign-code layer-object">
-        <small>COMPILANDO AHORA</small>
-        <strong>IDEAS</strong>
-        <code>01 101 001</code>
-      </div>
-      <div className="hero-sign sign-note layer-object">
-        <small>NOTA DEV #042</small>
-        <strong>
-          HAZLO CON
-          <br />
-          CURIOSIDAD.
-        </strong>
-      </div>
-      <div className="portrait-layer">
-        <Portrait />
-      </div>
-      <div className="hero-copy layer-copy">
-        <p className="eyebrow">ESTUDIANTE DE INGENIERÍA / DESARROLLADOR</p>
-        <h1>
-          CONVIRTIENDO
-          <br />
-          <em>IDEAS</em> EN
-          <br />
-          <span>SOFTWARE.</span>
-        </h1>
-        <p className="hero-intro">
-          Hola, soy <strong>Ernesto Montes</strong>. Estudiante de TI, construyo
-          proyectos y documento lo que aprendo en el camino.
-        </p>
-        <div className="hero-actions">
-          <TextLink href="#blog">Leer artículos</TextLink>
-          <TextLink href="#projects" className="quiet-link">
-            Ver proyectos
-          </TextLink>
-        </div>
-      </div>
-      <div className="foreground-code layer-foreground" aria-hidden="true">
-        <span>{"{"}</span>
-        <code>
-          crear
-          <br />
-          &nbsp;&nbsp;aprender
-          <br />
-          &nbsp;&nbsp;repetir
-        </code>
-        <span>{"}"}</span>
-      </div>
-      <div
-        className="foreground-leaf leaf-right layer-foreground"
-        aria-hidden="true"
-      />
-      <a href="#about" className="scroll-cue">
-        <span>DESLIZA PARA EXPLORAR</span>
-        <i />
-      </a>
-    </div>
-  </section>
-)
-
-const facts = [
-  ["APRENDIENDO AHORA", "Desarrollo web"],
-  ["ME INTERESA", "Arquitectura de software"],
-  ["CONSTRUYENDO", "Proyectos personales"],
-  ["EXPLORANDO", "IA + Datos"],
-]
-
-const About = () => (
-  <section className="about scene-section" id="about">
-    <div className="section-marker">02 / SOBRE EL CREADOR</div>
-    <div className="about-title-wrap">
-      <span className="vertical-note">UN RETRATO EN PROCESO</span>
-      <h2>
-        ¿QUIÉN
-        <br />
-        <em>SOY?</em>
-      </h2>
-      <Scribble />
-    </div>
-    <div className="about-world">
-      <div className="about-copy">
-        <p className="lead">
-          Soy estudiante de ingeniería de software. Disfruto construir cosas,
-          entender cómo funciona la tecnología y documentar el proceso.
-        </p>
-        <p>
-          Este espacio es mi cuaderno abierto: parte laboratorio, parte archivo
-          y siempre un proyecto en evolución.
-        </p>
-      </div>
-      <div className="map-block">
-        <span className="map-road road-one" />
-        <span className="map-road road-two" />
-        <span className="map-dot" />
-        <p>
-          <small>VIVO EN</small>Chiapas, México
-        </p>
-      </div>
-      <div className="facts-board">
-        {facts.map(([label, value], index) => (
-          <div className={`fact fact-${index + 1}`} key={label}>
-            <span>{label}</span>
-            <strong>{value}</strong>
-          </div>
-        ))}
-      </div>
-      <div className="about-building" aria-hidden="true">
-        <span />
-        <span />
-        <span />
-        <span />
-        <b>
-          ESTUDIO
-          <br />
-          404
-        </b>
-      </div>
-    </div>
-  </section>
-)
-
-const skills = [
-  ["Python", "f86f0.svg"],
-  ["Streamlit", "ad707.svg"],
-  ["Pandas", "7be23.svg"],
-  ["SciPy", "c1147.svg"],
-  ["React", "a5af0.svg"],
-  ["Node.js", "c88ad.svg"],
-  ["TypeScript", "d057b.svg"],
-  ["SQL", null],
-  ["REST API", null],
-]
-
-const Skills = () => (
-  <section className="skills scene-section" id="lab">
-    <div className="skills-heading">
-      <p className="eyebrow">LA CAJA DE HERRAMIENTAS DIARIA</p>
-      <h2>
-        HERRAMIENTAS
-        <br />
-        <span>QUE USO</span>
-      </h2>
-      <p>
-        Las herramientas con las que construyo. Cada tecnología, un capítulo de
-        aprendizaje.
-      </p>
-    </div>
-    <div className="tech-grid">
-      {skills.map(([name, icon], index) => (
-        <article
-          className="tech-item"
-          style={{ "--tech-delay": `${index * 90}ms` } as React.CSSProperties}
-          key={name}
-        >
-          <div className="tech-icon">
-            {icon ? (
-              <img src={assetPath(icon)} alt="" aria-hidden="true" />
-            ) : (
-              <code>{name === "SQL" ? "DB" : "{ }"}</code>
-            )}
-          </div>
-          <h3>{name}</h3>
-        </article>
-      ))}
-    </div>
-  </section>
-)
-
-const projects = [
-  {
-    number: "01",
-    title: "ANALIZADOR",
-    description:
-      "Una aplicación interactiva de análisis estadístico que convierte datos complejos en historias visuales fáciles de entender.",
-    tech: "PYTHON / STREAMLIT / PANDAS / SCIPY",
-    className: "project-orange",
-  },
-  {
-    number: "02",
-    title: "AGRODATA",
-    description:
-      "Proyecto dirigido a agrónomos para llevar registro de cultivos y clientes.",
-    tech: "REACT / NODE.JS / REST API",
-    className: "project-teal",
-  },
-  {
-    number: "03",
-    title: "NÓMINA AUTOMÁTICA",
-    description:
-      "Un experimento de productividad para planificar trabajo profundo sin perder de vista el panorama completo.",
-    tech: "TYPESCRIPT / REACT / SQL",
-    className: "project-yellow",
-  },
-]
-
-const ProjectScene = ({ project }: { project: typeof projects[number] }) => (
-  <article className={`project-scene ${project.className}`}>
-    <div className="project-visual">
-      <span className="project-number">{project.number}</span>
-      <div className="project-window">
-        <div className="window-bar">
-          <i />
-          <i />
-          <i />
-        </div>
-        <div className="data-viz">
-          <span />
-          <span />
-          <span />
-          <span />
-          <span />
-        </div>
-        <strong>[ IMAGEN DEL PROYECTO ]</strong>
-      </div>
-      <span className="project-orbit" />
-      <span className="project-sticker">
-        HECHO CON
-        <br />
-        CURIOSIDAD
-      </span>
-    </div>
-    <div className="project-info">
-      <p className="eyebrow">PROYECTO DESTACADO / {project.number}</p>
-      <h3>{project.title}</h3>
-      <p>{project.description}</p>
-      <span className="tech-line">{project.tech}</span>
-      <div className="project-links">
-        <TextLink href="#contact">Ver proyecto</TextLink>
-        <TextLink href="#contact" className="quiet-link">
-          GitHub
-        </TextLink>
-      </div>
-    </div>
-  </article>
-)
-
-const Projects = () => (
-  <section className="projects scene-section" id="projects">
-    <div className="projects-header">
-      <div>
-        <p className="eyebrow">TRABAJO SELECCIONADO / 2024—2026</p>
-        <h2>
-          COSAS QUE HE
-          <br />
-          <em>CREADO</em>
-        </h2>
-      </div>
-      <p>
-        Experimentos hechos realidad con código, investigación, proyectos
-        escolares y personales.
-      </p>
-    </div>
-    <div className="project-list">
-      {projects.map((project) => (
-        <ProjectScene project={project} key={project.number} />
-      ))}
-    </div>
-  </section>
-)
-
-const events = [
-  {
-    day: "18",
-    month: "ABR",
-    type: "COMUNIDAD",
-    title: "Dev meetup: construir para aprender",
-    detail: "Conversaciones, código y notas sobre proyectos en proceso.",
-    place: "CHIAPAS / PRESENCIAL",
-  },
-  {
-    day: "09",
-    month: "MAY",
-    type: "UNIVERSIDAD",
-    title: "Semana de ingeniería de software",
-    detail: "Una jornada para compartir experimentos y aprendizajes técnicos.",
-    place: "CAMPUS / 16:00 H",
-  },
-  {
-    day: "21",
-    month: "JUN",
-    type: "LABORATORIO",
-    title: "Sesión abierta de proyectos",
-    detail: "Demostración de prototipos, decisiones y errores útiles.",
-    place: "EN LÍNEA / 18:30 H",
-  },
-]
-
-const Events = () => (
-  <section className="events scene-section" id="events">
-    <div className="editorial-header">
-      <div>
-        <p className="eyebrow">AGENDA / ENCUENTROS / COMUNIDAD</p>
-        <h2>EVENTOS</h2>
-      </div>
-      <p>
-        Espacios para aprender en público, compartir procesos y conocer a otras
-        personas que también construyen tecnología.
-      </p>
-    </div>
-    <div className="event-list">
-      {events.map((event, index) => (
-        <article className="event-card" key={event.title}>
-          <div className="event-date">
-            <strong>{event.day}</strong>
-            <span>{event.month} / 2026</span>
-          </div>
-          <div className="event-copy">
-            <span>
-              0{index + 1} / {event.type}
-            </span>
-            <h3>{event.title}</h3>
-            <p>{event.detail}</p>
-          </div>
-          <div className="event-place">
-            <span>{event.place}</span>
-            <Arrow />
-          </div>
-        </article>
-      ))}
-    </div>
-  </section>
-)
-
-const certifications = [
-  {
-    number: "01",
-    title: "Python para análisis de datos",
-    issuer: "RUTA DE DATOS",
-    year: "2025",
-    color: "orange",
-  },
-  {
-    number: "02",
-    title: "Fundamentos de desarrollo web",
-    issuer: "DESARROLLO WEB",
-    year: "2025",
-    color: "yellow",
-  },
-  {
-    number: "03",
-    title: "Git y GitHub",
-    issuer: "CONTROL DE VERSIONES",
-    year: "2026",
-    color: "pink",
-  },
-]
-
-const Certifications = () => (
-  <section className="certifications scene-section" id="certifications">
-    <div className="cert-heading">
-      <p className="eyebrow">FORMACIÓN CONTINUA / CREDENCIALES</p>
-      <h2>CERTIFICACIONES</h2>
-      <p>
-        Evidencias de una ruta de aprendizaje que sigue creciendo proyecto a
-        proyecto.
-      </p>
-    </div>
-    <div className="certificate-grid">
-      {certifications.map((certificate) => (
-        <article
-          className={`certificate-card certificate-${certificate.color}`}
-          key={certificate.number}
-        >
-          <span className="certificate-number">{certificate.number}</span>
-          <div className="certificate-seal" aria-hidden="true">
-            <i />
-          </div>
-          <div>
-            <span>{certificate.issuer}</span>
-            <h3>{certificate.title}</h3>
-          </div>
-          <div className="certificate-meta">
-            <span>EMITIDO / {certificate.year}</span>
-            <strong>VER CREDENCIAL</strong>
-          </div>
-        </article>
-      ))}
-    </div>
-  </section>
-)
-
-const articles = [
-  [
-    "WEB",
-    "Entender los contratos de una API",
-    "Autenticación, cabeceras, cuerpos, JWT y las piezas que hacen funcionar las APIs modernas.",
-    "12 MAR 2026",
-    "8 MIN",
-  ],
-  [
-    "PYTHON",
-    "Scripts pequeños, gran impacto",
-    "Cómo pequeñas automatizaciones cambiaron mi forma de abordar el trabajo repetitivo.",
-    "28 FEB 2026",
-    "5 MIN",
-  ],
-  [
-    "INGENIERÍA DE SOFTWARE",
-    "Diseñar antes de programar",
-    "Una nota práctica sobre decisiones, compromisos y bocetos técnicos.",
-    "09 FEB 2026",
-    "7 MIN",
-  ],
-  [
-    "APRENDIZAJE",
-    "La alegría de aún no saber",
-    "Qué cambió cuando empecé a tratar la confusión como información útil.",
-    "17 ENE 2026",
-    "4 MIN",
-  ],
-]
-
-const BlogSection = () => (
-  <section className="blog scene-section" id="blog">
-    <div className="blog-masthead">
-      <span>EDICIÓN N.º 01</span>
-      <h2>
-        DESDE LA <em>BITÁCORA DEV</em>
-      </h2>
-      <p>Notas, experimentos y aprendizajes mientras construyo software.</p>
-      <span>PRIMAVERA / 2026</span>
-    </div>
-    <div className="article-grid">
-      {articles.map(([category, title, description, date, time], index) => (
-        <article className={`article-card article-${index + 1}`} key={title}>
-          <span className="article-no">0{index + 1}</span>
-          <div className="article-art" aria-hidden="true">
-            <i />
-            <i />
-            <i />
-            <strong>{"{ }"}</strong>
-          </div>
-          <div className="article-meta">
-            <span>{category}</span>
-            <span>
-              {date} / {time}
-            </span>
-          </div>
-          <h3>{title}</h3>
-          <p>{description}</p>
-          <TextLink href="#featured">Leer nota</TextLink>
-        </article>
-      ))}
-    </div>
-    <article className="featured" id="featured">
-      <div className="featured-art" aria-hidden="true">
-        <span className="featured-sun" />
-        <div className="featured-road" />
-        <div className="featured-buildings">
-          <i />
-          <i />
-          <i />
-          <i />
-        </div>
-      </div>
-      <div className="featured-copy">
-        <p className="eyebrow">NOTA DE CAMPO DESTACADA</p>
-        <h3>
-          LO QUE ESTOY
-          <br />
-          <em>APRENDIENDO</em>
-          <br />
-          AHORA
-        </h3>
-        <p>
-          Una colección viva de preguntas, descubrimientos y errores útiles en
-          el camino para convertirme en un mejor ingeniero.
-        </p>
-        <TextLink href="#contact" className="light-link">
-          Leer artículo
-        </TextLink>
-      </div>
-    </article>
-  </section>
-)
-
-const Contact = () => {
-  const [sent, setSent] = useState(false)
-  const onSubmit = (event: FormEvent) => {
-    event.preventDefault()
-    setSent(true)
+const scrollToId = (id: string, event?: MouseEvent) => {
+  if (event) event.preventDefault();
+  const clean = id.replace(/^#/, "");
+  if (clean === "top") {
+    window.scrollTo({ top: 0, behavior: "smooth" });
+    return;
   }
+  document.getElementById(clean)?.scrollIntoView({ behavior: "smooth", block: "start" });
+};
 
+function SectionHeading({ section, index }: { section: PortfolioSection; index: number }) {
   return (
-    <section className="contact scene-section" id="contact">
-      <div className="contact-sky" aria-hidden="true">
-        <span />
-        <span />
-        <span />
-      </div>
-      <div className="contact-copy">
-        <p className="eyebrow">ABIERTO A IDEAS / PREGUNTAS / COLABORACIONES</p>
-        <h2>
-          CONSTRUYAMOS
-          <br />
-          <em>ALGO.</em>
-        </h2>
-        <p>
-          ¿Tienes un proyecto, una idea o una pregunta?
-          <br />
-          Hablemos.
-        </p>
-        <div className="contact-links">
-          <TextLink href="mailto:hello@example.com">Escríbeme</TextLink>
-          <TextLink href="#contact">GitHub</TextLink>
-        </div>
-      </div>
-      <form className="contact-form" onSubmit={onSubmit}>
-        <p>
-          {sent
-            ? "MENSAJE LISTO — CONECTA ESTE FORMULARIO A TU SERVICIO DE CORREO."
-            : "ENVÍA UNA NOTA"}
-        </p>
-        <label>
-          <span>Nombre</span>
-          <input name="name" placeholder="Tu nombre" required />
-        </label>
-        <label>
-          <span>Correo</span>
-          <input
-            name="email"
-            type="email"
-            placeholder="you@example.com"
-            required
-          />
-        </label>
-        <label>
-          <span>Mensaje</span>
-          <textarea
-            name="message"
-            placeholder="Cuéntame qué tienes en mente..."
-            rows={4}
-            required
-          />
-        </label>
-        <button type="submit">
-          <span>Enviar mensaje</span>
-          <img src={assetPath("e46c1.svg")} alt="" aria-hidden="true" />
-        </button>
-      </form>
-      <div className="contact-tower" aria-hidden="true">
-        <span />
-        <span />
-        <span />
-        <b>
-          HOLA
-          <br />
-          MUNDO
-        </b>
-      </div>
-    </section>
-  )
+    <header className="story-heading" data-reveal>
+      <span>{String(index).padStart(2, "0")} / BLOQUE EDITORIAL</span>
+      <p className="scribble">{section.content_data?.eyebrow ?? section.nav_label}</p>
+      <h2>{section.title}</h2>
+      <p>{section.content_data?.description}</p>
+    </header>
+  );
 }
 
-const Navigation = ({
-  open,
-  setOpen,
-}: {
-  open: boolean
-  setOpen: (value: boolean) => void
-}) => (
-  <header className="nav-shell">
-    <a className="monogram" href="#top" aria-label="Volver al inicio">
-      UP<span>/</span>
-    </a>
-    <nav className={open ? "is-open" : ""} aria-label="Navegación principal">
-      <a href="#blog" onClick={() => setOpen(false)}>
-        Blog
-      </a>
-      <a href="#projects" onClick={() => setOpen(false)}>
-        Proyectos
-      </a>
-      <a href="#events" onClick={() => setOpen(false)}>
-        Eventos
-      </a>
-      <a href="#certifications" onClick={() => setOpen(false)}>
-        Certificaciones
-      </a>
-      <a href="#about" onClick={() => setOpen(false)}>
-        Sobre mí
-      </a>
-    </nav>
-    <a className="nav-contact" href="#contact">
-      Contacto <img src={assetPath("5f3ae.svg")} alt="" aria-hidden="true" />
-    </a>
-    <button
-      className="menu-toggle"
-      onClick={() => setOpen(!open)}
-      aria-expanded={open}
-      aria-label="Abrir o cerrar navegación"
-    >
-      <i />
-      <i />
-    </button>
-  </header>
-)
+function MediaPreview({ url, alt }: { url?: string | null; alt: string }) {
+  if (!url) return null;
+  const isVideo = /\.(mp4|webm|ogg)(\?|$)/i.test(url);
+  if (isVideo) {
+    return (
+      <video
+        src={url}
+        controls
+        playsInline
+        preload="metadata"
+        style={{ width: "100%", maxHeight: 260, objectFit: "cover", marginTop: 12 }}
+      />
+    );
+  }
+  return (
+    <img
+      src={url}
+      alt={alt}
+      style={{ width: "100%", maxHeight: 240, objectFit: "cover", marginTop: 12 }}
+    />
+  );
+}
 
 export default function Blog() {
-  const [menuOpen, setMenuOpen] = useState(false)
-  const cursorRef = useRef<HTMLDivElement>(null)
+  const { pageSlug } = useParams<{ pageSlug?: string }>();
+  const currentSlug = pageSlug || "main";
+  const navigate = useNavigate();
+
+  const [sections, setSections] = useState<PortfolioSection[]>(DEFAULT_PORTFOLIO_SECTIONS);
+  const [landings, setLandings] = useState<ManagedLanding[]>(DEFAULT_MANAGED_LANDINGS);
+  const [livePosts, setLivePosts] = useState<Post[]>([]);
+  const [activeFact, setActiveFact] = useState(0);
+  const [toolFilter, setToolFilter] = useState("Todos");
+  const [activeTool, setActiveTool] = useState(0);
+  const [activeProject, setActiveProject] = useState(0);
+  const [activeEvent, setActiveEvent] = useState<number | null>(0);
+  const [activeNav, setActiveNav] = useState("top");
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+  // Secure contact form state
+  const [senderName, setSenderName] = useState("");
+  const [senderEmail, setSenderEmail] = useState("");
+  const [contactMsg, setContactMsg] = useState("");
+  const [honeypot, setHoneypot] = useState("");
+  const [contactStatus, setContactStatus] = useState("");
+  const [sendingContact, setSendingContact] = useState(false);
 
   useEffect(() => {
-    const hero = document.querySelector<HTMLElement>(".hero-scroll")
-    if (!hero) return
-
-    let heroTop = 0
-    let scrollRange = 1
-    let currentProgress = 0
-    let targetProgress = 0
-    let scrollFrame = 0
-    let cursorFrame = 0
-    let cursorX = 0
-    let cursorY = 0
-
-    const measureHero = () => {
-      heroTop = hero.offsetTop
-      scrollRange = Math.max(1, hero.offsetHeight - window.innerHeight)
-      updateScrollTarget()
-    }
-    const renderScroll = () => {
-      currentProgress += (targetProgress - currentProgress) * 0.18
-      if (Math.abs(targetProgress - currentProgress) < 0.001) {
-        currentProgress = targetProgress
-      }
-      document.documentElement.style.setProperty(
-        "--hero-progress",
-        currentProgress.toFixed(4),
-      )
-      if (currentProgress !== targetProgress) {
-        scrollFrame = window.requestAnimationFrame(renderScroll)
-      } else {
-        scrollFrame = 0
-      }
-    }
-    const updateScrollTarget = () => {
-      targetProgress = Math.max(
-        0,
-        Math.min(1, (window.scrollY - heroTop) / scrollRange),
-      )
-      if (!scrollFrame) scrollFrame = window.requestAnimationFrame(renderScroll)
-    }
-    const updateCursor = (event: PointerEvent) => {
-      cursorX = event.clientX
-      cursorY = event.clientY
-      if (cursorFrame || !cursorRef.current) return
-      cursorFrame = window.requestAnimationFrame(() => {
-        if (cursorRef.current) {
-          cursorRef.current.style.transform = `translate3d(${cursorX}px, ${cursorY}px, 0)`
+    let mounted = true;
+    portfolioService
+      .getPublic(currentSlug)
+      .then((data) => {
+        if (!mounted) return;
+        if (Array.isArray(data?.sections) && data.sections.length > 0) {
+          setSections(data.sections);
         }
-        cursorFrame = 0
+        const metaLandings = data?.theme?.site_meta?.managed_landings;
+        if (Array.isArray(metaLandings) && metaLandings.length > 0) {
+          setLandings(metaLandings);
+        }
       })
-    }
+      .catch(() => {
+        // Fallback to default sections while Render cold-starts
+      });
 
-    window.addEventListener("scroll", updateScrollTarget, { passive: true })
-    window.addEventListener("resize", measureHero, { passive: true })
-    window.addEventListener("pointermove", updateCursor, { passive: true })
-    measureHero()
+    postsService
+      .list()
+      .then((posts) => {
+        if (mounted && Array.isArray(posts)) setLivePosts(posts);
+      })
+      .catch(() => undefined);
+
+    if (!sessionStorage.getItem(`viewed_landing_${currentSlug}`)) {
+      sessionStorage.setItem(`viewed_landing_${currentSlug}`, "true");
+      portfolioService.registerLandingView().catch(() => undefined);
+    }
 
     return () => {
-      window.removeEventListener("scroll", updateScrollTarget)
-      window.removeEventListener("resize", measureHero)
-      window.removeEventListener("pointermove", updateCursor)
-      window.cancelAnimationFrame(scrollFrame)
-      window.cancelAnimationFrame(cursorFrame)
-    }
-  }, [])
+      mounted = false;
+    };
+  }, [currentSlug]);
 
   useEffect(() => {
-    const sections = Array.from(
-      document.querySelectorAll<HTMLElement>(".scene-section"),
-    )
-    const reduceMotion = window.matchMedia(
-      "(prefers-reduced-motion: reduce)",
-    ).matches
-
-    if (reduceMotion) {
-      sections.forEach((section) => section.classList.add("is-visible"))
-      return
-    }
-
-    sections.forEach((section, index) => {
-      section.classList.add("section-reveal")
-      section.dataset.reveal = index % 2 === 0 ? "right" : "left"
-    })
-
     const observer = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
-          entry.target.classList.toggle("is-visible", entry.isIntersecting)
-        })
+          if (entry.isIntersecting) {
+            entry.target.classList.add("is-visible");
+          }
+        });
       },
-      { threshold: 0.12, rootMargin: "0px 0px -8% 0px" },
-    )
+      { threshold: 0.08 },
+    );
+    document.querySelectorAll("[data-reveal]").forEach((node) => observer.observe(node));
 
-    sections.forEach((section) => observer.observe(section))
-    return () => observer.disconnect()
-  }, [])
+    const onScroll = () => {
+      const anchors = ["top", "about", "tools", "projects", "events", "journal", "contact"];
+      for (const id of [...anchors].reverse()) {
+        const el = document.getElementById(id);
+        if (el && el.getBoundingClientRect().top <= window.innerHeight * 0.42) {
+          setActiveNav(id);
+          break;
+        }
+      }
+    };
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("scroll", onScroll);
+    };
+  }, [sections]);
+
+  const handleHeroPointer = (event: PointerEvent<HTMLElement>) => {
+    const rect = event.currentTarget.getBoundingClientRect();
+    const x = (event.clientX - rect.left) / rect.width - 0.5;
+    const y = (event.clientY - rect.top) / rect.height - 0.5;
+    event.currentTarget.style.setProperty("--pointer-x", x.toFixed(3));
+    event.currentTarget.style.setProperty("--pointer-y", y.toFixed(3));
+  };
+
+  const byKind = useMemo(
+    () =>
+      Object.fromEntries(
+        sections.map((section) => [
+          section.section_type === "skills" ? "tools" : section.section_type,
+          section,
+        ]),
+      ),
+    [sections],
+  );
+
+  const hero = byKind.hero;
+  const about = byKind.about;
+  const tools = byKind.tools;
+  const projects = byKind.projects;
+  const events = byKind.events;
+  const certifications = byKind.certifications;
+  const blog = byKind.blog;
+  const contact = byKind.contact;
+  const customSections = useMemo(
+    () => sections.filter((s) => s.section_type === "custom"),
+    [sections],
+  );
+
+  const toolItems: PortfolioItem[] = tools?.content_data?.items ?? [];
+  const categorizedTools = toolItems.map((item, index) => ({
+    ...item,
+    category:
+      item.meta && ["Frontend", "Backend", "Datos & IA"].includes(item.meta)
+        ? item.meta
+        : index % 3 === 0
+          ? "Frontend"
+          : index % 3 === 1
+            ? "Datos & IA"
+            : "Backend",
+  }));
+  const visibleTools =
+    toolFilter === "Todos"
+      ? categorizedTools
+      : categorizedTools.filter((item) => item.category === toolFilter);
+  const selectedTool = categorizedTools[activeTool] ?? categorizedTools[0];
+  const projectItems: PortfolioItem[] = projects?.content_data?.items ?? [];
+  const eventItems: PortfolioItem[] = events?.content_data?.items ?? [];
+  const certificationItems: PortfolioItem[] = certifications?.content_data?.items ?? [];
+  const blogItems: PortfolioItem[] = useMemo(() => {
+    if (livePosts.length > 0) {
+      return livePosts.slice(0, 3).map((post) => ({
+        id: String(post.id),
+        title: post.title,
+        meta: `${post.author || "BITÁCORA DEV"} · ${post.views ?? 0} VISTAS`,
+        description: post.excerpt,
+        subtitle: `/blog/${post.slug}`,
+      }));
+    }
+    return blog?.content_data?.items ?? [];
+  }, [livePosts, blog]);
+
+  const navItems = [
+    { id: "top", label: "Inicio", show: true },
+    { id: "about", label: "Sobre mí", show: Boolean(about) },
+    { id: "tools", label: "Herramientas", show: Boolean(tools) },
+    { id: "projects", label: "Proyectos", show: Boolean(projects) },
+    { id: "events", label: "Eventos", show: Boolean(events || certifications) },
+    { id: "journal", label: "Bitácora", show: Boolean(blog) },
+    { id: "contact", label: "Contacto", show: true },
+  ].filter((item) => item.show);
+
+  const submitSecureContact = async (event: FormEvent) => {
+    event.preventDefault();
+    setSendingContact(true);
+    setContactStatus("");
+    try {
+      await portfolioService.submitContact({
+        sender_name: senderName,
+        sender_email: senderEmail,
+        subject: `Contacto desde Portafolio (${currentSlug})`,
+        message: contactMsg,
+        website: honeypot,
+      });
+      setSenderName("");
+      setSenderEmail("");
+      setContactMsg("");
+      setContactStatus("✓ Mensaje recibido con seguridad. Te responderé pronto.");
+    } catch (reason) {
+      setContactStatus(
+        reason instanceof Error ? reason.message : "No se pudo enviar el mensaje.",
+      );
+    } finally {
+      setSendingContact(false);
+    }
+  };
 
   return (
-    <>
-      <Navigation open={menuOpen} setOpen={setMenuOpen} />
-      <main>
-        <Hero />
-        <About />
-        <Skills />
-        <Projects />
-        <Events />
-        <Certifications />
-        <BlogSection />
-        <Contact />
-      </main>
-      <footer>
-        <div className="footer-name">
-          ERNESTO
-          <span>Estudiante de Ingeniería de Software / Desarrollador</span>
+    <main className="landing story-landing" id="top">
+      <SEO
+        title="Ernesto Montes | Portafolio de Desarrollador & Bitácora Dev"
+        description="Portafolio de ingeniería de software, proyectos con código conectado a GitHub y bitácora técnica desde Chiapas, México."
+      />
+      <ProgressRail label="01 / PRESENTACIÓN" allowTheme />
+
+      <header className="landing-topnav" aria-label="Menú de secciones de la landing">
+        <a className="topnav-brand" href="#top" onClick={(e) => scrollToId("top", e)}>
+          EM<span>/</span>PORTAFOLIO
+        </a>
+        <nav className={mobileMenuOpen ? "is-open" : ""}>
+          {navItems.map((item) => (
+            <a
+              key={item.id}
+              href={`#${item.id}`}
+              className={activeNav === item.id ? "active" : ""}
+              onClick={(e) => {
+                scrollToId(item.id, e);
+                setMobileMenuOpen(false);
+              }}
+            >
+              {item.label}
+            </a>
+          ))}
+        </nav>
+        <div className="topnav-actions">
+          {landings.length > 1 && (
+            <select
+              aria-label="Cambiar de landing page"
+              className="topnav-page-select"
+              value={currentSlug}
+              onChange={(e) => {
+                const val = e.target.value;
+                navigate(val === "main" ? "/" : `/p/${val}`);
+              }}
+            >
+              {landings.map((l) => (
+                <option key={l.id} value={l.id}>
+                  {l.name}
+                </option>
+              ))}
+            </select>
+          )}
+          <Link to="/blog" className="topnav-pill">
+            Bitácora ↗
+          </Link>
+          <button
+            type="button"
+            className="topnav-burger"
+            aria-label="Abrir menú de secciones"
+            aria-expanded={mobileMenuOpen}
+            onClick={() => setMobileMenuOpen((open) => !open)}
+          >
+            <i />
+            <i />
+          </button>
         </div>
-        <div className="footer-links">
-          <a href="#blog">Blog</a>
-          <a href="#projects">Proyectos</a>
-          <a href="#events">Eventos</a>
-          <a href="#certifications">Certificaciones</a>
-          <a href="#about">Sobre mí</a>
-          <a href="#contact">Contacto</a>
+      </header>
+
+      <section
+        className="landing-hero phase-day"
+        data-chapter="01 / PRESENTACIÓN"
+        onPointerMove={handleHeroPointer}
+      >
+        <div className="hero-grid" />
+        <div className="hero-orbit orbit-one" />
+        <div className="hero-orbit orbit-two" />
+        <div className="hero-sun" />
+        <div className="hero-building building-a">
+          <i />
+          <i />
+          <i />
+          <i />
         </div>
-        <div className="footer-links">
-          <a href="#contact">GitHub</a>
-          <a href="#contact">LinkedIn</a>
-          <a href="mailto:hello@example.com">Correo</a>
+        <div className="hero-building building-b">
+          <i />
+          <i />
+          <i />
         </div>
-        <div className="footer-note">
-          <span>Nos vemos en el próximo recorrido.</span>
-          <small>© 2026 ERNESTO</small>
+        <div className="hero-code">
+          {"{ "}crear
+          <br />
+          &nbsp;aprender
+          <br />
+          &nbsp;repetir{" }"}
+        </div>
+        <div className="hero-copy" data-reveal>
+          <p className="kicker">
+            {hero?.content_data?.eyebrow ?? "ESTUDIANTE DE INGENIERÍA / DESARROLLADOR"}
+          </p>
+          <h1>
+            CONVIRTIENDO
+            <br />
+            <em>IDEAS</em> EN
+            <br />
+            <span>SOFTWARE.</span>
+          </h1>
+          <p>
+            {hero?.content_data?.description ??
+              "Un portafolio editorial vivo desde Chiapas, México."}
+          </p>
+          <div className="hero-links">
+            <Link to="/blog">
+              Leer bitácora <span>↗</span>
+            </Link>
+            <a href="#projects" onClick={(e) => scrollToId("projects", e)}>
+              Ver proyectos <span>↓</span>
+            </a>
+            <a href="#about" onClick={(e) => scrollToId("about", e)}>
+              Conocer al autor <span>→</span>
+            </a>
+          </div>
+        </div>
+
+        <aside
+          className="hero-author-frame"
+          data-reveal
+          aria-label="Retrato del autor Ernesto Montes"
+        >
+          <div className="author-frame-sun" />
+          <div className="author-frame-card">
+            <div className="author-photo-box">
+              <img
+                src={assetPath("2f3c7.png")}
+                alt="Retrato de Ernesto Montes"
+                style={{ width: "100%", height: "100%", objectFit: "cover" }}
+              />
+              <span className="author-halftone" aria-hidden="true" />
+              <span className="author-badge">CREANDO EN PROCESO</span>
+            </div>
+            <div className="author-meta">
+              <strong>ERNESTO MONTES</strong>
+              <small>INGENIERÍA DE SOFTWARE · CHIAPAS, MX</small>
+            </div>
+          </div>
+        </aside>
+      </section>
+
+      {about && (
+        <section
+          className="story-section about-collage phase-day"
+          id="about"
+          data-chapter="02 / SOBRE MÍ"
+        >
+          <SectionHeading section={about} index={2} />
+          <div className="about-bento">
+            <article className="bio-panel" data-reveal>
+              <span className="scribble">en construcción constante</span>
+              <h3>
+                INGENIERO
+                <br />
+                EN PROCESO.
+              </h3>
+              <p>{about.content_data?.description}</p>
+              <div className="bio-signal">
+                <i /> DISPONIBLE PARA COLABORAR · REPOSITORIOS GITHUB & CORREO
+              </div>
+            </article>
+
+            <article className="author-spotlight-card" data-reveal>
+              <div className="author-spotlight-photo">
+                <img
+                  src={assetPath("2f3c7.png")}
+                  alt="Fotografía de Ernesto Montes"
+                  style={{ width: "100%", height: "100%", objectFit: "cover" }}
+                />
+                <span className="spotlight-tag">AUTOR / DEV</span>
+              </div>
+              <div className="author-spotlight-info">
+                <div>
+                  <small className="mono">PERFIL DEL CREADOR</small>
+                  <h4>ERNESTO MONTES</h4>
+                  <p>
+                    Construyendo software funcional, interfaces con identidad y documentando cada
+                    aprendizaje técnico desde Chiapas, México.
+                  </p>
+                </div>
+                <div className="author-social-row">
+                  <a
+                    href="https://github.com/ErnestoMG01?tab=repositories"
+                    target="_blank"
+                    rel="noreferrer noopener"
+                  >
+                    Repositorios GitHub ↗
+                  </a>
+                  <a href="mailto:mg.ernesto.ids@gmail.com">
+                    mg.ernesto.ids@gmail.com ↗
+                  </a>
+                  <span className="mono">16.7569° N / 93.1292° W</span>
+                </div>
+              </div>
+            </article>
+
+            <div className="fact-stack" data-reveal>
+              {(about.content_data?.items ?? []).map((item: PortfolioItem, index: number) => (
+                <button
+                  type="button"
+                  className={activeFact === index ? "active" : ""}
+                  onClick={() => setActiveFact(index)}
+                  key={item.id ?? item.title}
+                >
+                  <span>0{index + 1}</span>
+                  <div>
+                    <small>{item.meta}</small>
+                    <b>{item.title}</b>
+                    <p>{item.description}</p>
+                  </div>
+                  <i>{activeFact === index ? "●" : "○"}</i>
+                </button>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
+
+      {tools && (
+        <section
+          className="story-section tool-lab phase-day"
+          id="tools"
+          data-chapter="03 / HERRAMIENTAS"
+        >
+          <SectionHeading section={tools} index={3} />
+          <div className="tool-filters" data-reveal>
+            {["Todos", "Frontend", "Backend", "Datos & IA"].map((filter) => (
+              <button
+                type="button"
+                className={toolFilter === filter ? "active" : ""}
+                onClick={() => setToolFilter(filter)}
+                key={filter}
+              >
+                {filter}
+              </button>
+            ))}
+          </div>
+          <div className="tool-workbench">
+            <div className="tool-matrix" data-reveal>
+              {visibleTools.map((item) => {
+                const originalIndex = categorizedTools.findIndex(
+                  (tool) => tool.title === item.title,
+                );
+                return (
+                  <button
+                    type="button"
+                    className={activeTool === originalIndex ? "active" : ""}
+                    onClick={() => setActiveTool(originalIndex)}
+                    key={item.id ?? item.title}
+                  >
+                    <span>{item.category}</span>
+                    <b>{item.title}</b>
+                    <i>
+                      <em style={{ width: `${item.progress ?? 75}%` }} />
+                    </i>
+                    <small>{item.progress ?? 75}%</small>
+                  </button>
+                );
+              })}
+            </div>
+            {selectedTool && (
+              <article className="tool-detail" data-reveal>
+                <span className="mono">HERRAMIENTA SELECCIONADA / 0{activeTool + 1}</span>
+                <h3>{selectedTool.title}</h3>
+                <p>{selectedTool.description}</p>
+                <BlockProgress value={selectedTool.progress ?? 75} label="Dominio práctico" />
+                <code>{`const stack = { área: "${selectedTool.category}", herramienta: "${selectedTool.title}" };`}</code>
+              </article>
+            )}
+          </div>
+        </section>
+      )}
+
+      {projects && (
+        <section
+          className="story-section project-editorial-section"
+          id="projects"
+          data-chapter="04 / PROYECTOS"
+        >
+          <span className="vertical-motto">ARQUITECTURA · CÓDIGO · EXPERIMENTACIÓN</span>
+          <SectionHeading section={projects} index={4} />
+          <div className="project-selector" data-reveal>
+            {projectItems.map((project, index) => (
+              <button
+                type="button"
+                className={activeProject === index ? "active" : ""}
+                onClick={() => setActiveProject(index)}
+                key={project.id ?? project.title}
+              >
+                <span>0{index + 1}</span>
+                <b>{project.title}</b>
+              </button>
+            ))}
+          </div>
+          {projectItems[activeProject] && (
+            <article
+              className="project-showcase project-slide-stage"
+              key={projectItems[activeProject].id ?? activeProject}
+              data-reveal
+            >
+              <div className="project-preview">
+                <div className="preview-bar">
+                  <i />
+                  <i />
+                  <i />
+                  <span>
+                    BLUEPRINT // 0{activeProject + 1} — {projectItems[activeProject].title}
+                  </span>
+                </div>
+                <div className="preview-blueprint-stage">
+                  <div className="blueprint-scanline" aria-hidden="true" />
+                  <div className="blueprint-schematic" aria-hidden="true">
+                    <div className="schematic-node">INPUT // DATA</div>
+                    <div className="schematic-wire" />
+                    <div className="schematic-node active">
+                      CORE // {projectItems[activeProject].title}
+                    </div>
+                    <div className="schematic-wire" />
+                    <div className="schematic-node">OUTPUT // UI</div>
+                  </div>
+                  <MediaPreview
+                    url={projectItems[activeProject].media_url}
+                    alt={projectItems[activeProject].title}
+                  />
+                  <div className="preview-data">
+                    <span style={{ "--bar-h": "38%" } as CSSProperties} />
+                    <span style={{ "--bar-h": "72%" } as CSSProperties} />
+                    <span style={{ "--bar-h": "54%" } as CSSProperties} />
+                    <span style={{ "--bar-h": "92%" } as CSSProperties} />
+                    <span style={{ "--bar-h": "68%" } as CSSProperties} />
+                    <b>{projectItems[activeProject].title.slice(0, 2).toUpperCase()}</b>
+                  </div>
+                </div>
+              </div>
+              <div className="project-narrative">
+                <span className="mono">
+                  {projectItems[activeProject].meta ?? "PROYECTO DESTACADO"}
+                </span>
+                <h3>{projectItems[activeProject].title}</h3>
+                <p>{projectItems[activeProject].description}</p>
+                <BlockProgress
+                  value={projectItems[activeProject].progress ?? 85}
+                  label="Avance de implementación"
+                />
+                <div className="project-links-row">
+                  <a
+                    href={
+                      projectItems[activeProject].subtitle ||
+                      "https://github.com/ErnestoMG01?tab=repositories"
+                    }
+                    target="_blank"
+                    rel="noreferrer noopener"
+                  >
+                    Ver repositorio GitHub ↗
+                  </a>
+                  <a href="#contact" onClick={(e) => scrollToId("contact", e)}>
+                    Solicitar demo
+                  </a>
+                </div>
+              </div>
+            </article>
+          )}
+        </section>
+      )}
+
+      {(events || certifications) && (
+        <section
+          className="story-section timeline-zone"
+          id="events"
+          data-chapter="05 / EVENTOS Y CREDENCIALES"
+        >
+          <span className="vertical-motto motto-right">APRENDER · COMPARTIR · ITERAR</span>
+          {events && <SectionHeading section={events} index={5} />}
+          <div className="timeline-layout">
+            <div className="event-cards-column" data-reveal>
+              <p className="mono section-sublabel">AGENDA Y EVENTOS DESTACADOS</p>
+              {eventItems.map((event, index) => {
+                const isSelected = activeEvent === index;
+                return (
+                  <article
+                    className={`event-readable-card ${isSelected ? "is-selected" : ""}`}
+                    onClick={() => setActiveEvent(index)}
+                    key={event.id ?? event.title}
+                  >
+                    <div className="event-card-index">
+                      <span>0{index + 1}</span>
+                      <i />
+                    </div>
+                    <div className="event-card-body">
+                      <small className="mono">{event.meta ?? "COMUNIDAD / TECNOLOGÍA"}</small>
+                      <h3>{event.title}</h3>
+                      <p>
+                        {event.description ??
+                          "Encuentro técnico para compartir experimentos, arquitectura y aprendizajes de desarrollo."}
+                      </p>
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+
+            <div className="credential-readable-list" data-reveal>
+              <p className="mono section-sublabel">CERTIFICACIONES Y CREDENCIALES VERIFICADAS</p>
+              {certificationItems.map((item, index) => (
+                <article className="credential-readable-card" key={item.id ?? item.title}>
+                  <span className="credential-seal">
+                    EM<small>✓</small>
+                  </span>
+                  <div className="credential-card-copy">
+                    <small className="mono">{item.meta ?? "CREDENCIAL VERIFICADA"}</small>
+                    <h3>{item.title}</h3>
+                    <p>
+                      {item.description ??
+                        "Formación técnica aplicada en proyectos reales de ingeniería de software."}
+                    </p>
+                  </div>
+                  <b>0{index + 1}</b>
+                </article>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
+
+      {customSections.map((customSec, idx) => (
+        <section
+          className="story-section project-editorial-section"
+          id={customSec.section_key}
+          data-chapter={`0${idx + 6} / ${customSec.title}`}
+          key={customSec.id}
+        >
+          <SectionHeading section={customSec} index={idx + 6} />
+          <div className="editorial-grid">
+            {(customSec.content_data?.items ?? []).map(
+              (item: PortfolioItem, itemIndex: number) => (
+                <article className="editorial-card" key={item.id ?? `${item.title}-${itemIndex}`}>
+                  <span className="card-no">0{itemIndex + 1}</span>
+                  <p className="mono">{item.meta ?? item.subtitle}</p>
+                  <h3>{item.title}</h3>
+                  <p>{item.description}</p>
+                  <MediaPreview url={item.media_url} alt={item.title} />
+                  <BlockProgress value={item.progress ?? 75} />
+                </article>
+              ),
+            )}
+          </div>
+        </section>
+      ))}
+
+      {blog && (
+        <section
+          className="story-section editorial-journal-section"
+          id="journal"
+          data-chapter="06 / BITÁCORA DEV"
+        >
+          <div className="journal-stage-grid">
+            <div className="journal-copy-col" data-reveal>
+              <span className="mono">06 / BITÁCORA DEV · LABORATORIO ABIERTO</span>
+              <p className="scribble">notas de ingeniería en público</p>
+              <h2>{blog.title}</h2>
+              <p className="journal-lead">
+                {blog.content_data?.description ??
+                  "Artículos técnicos, decisiones de arquitectura y experimentos documentados paso a paso."}
+              </p>
+              <div className="journal-notes-list">
+                {blogItems.slice(0, 3).map((item, index) => (
+                  <article className="journal-note-item" key={item.id ?? item.title}>
+                    <span>0{index + 1}</span>
+                    <div>
+                      <small>{item.meta ?? "ARTÍCULO TÉCNICO"}</small>
+                      <b>{item.title}</b>
+                      {item.description && <p>{item.description}</p>}
+                    </div>
+                  </article>
+                ))}
+              </div>
+              <Link className="journal-cta-btn" to="/blog">
+                Explorar la bitácora completa ↗
+              </Link>
+            </div>
+
+            <div className="journal-architecture-board" data-reveal aria-hidden="true">
+              <div className="arch-board-header">
+                <span className="arch-dots">
+                  <i />
+                  <i />
+                  <i />
+                </span>
+                <span className="mono">BITACORA_ENGINE // PIPELINE EDITORIAL</span>
+                <span className="arch-status">● ONLINE</span>
+              </div>
+
+              <div className="arch-pipeline">
+                <div className="arch-node">
+                  <small>FASE 01</small>
+                  <strong>INVESTIGACIÓN</strong>
+                  <span>Contratos API & Datos</span>
+                </div>
+                <div className="arch-connector" />
+                <div className="arch-node is-accent">
+                  <small>FASE 02</small>
+                  <strong>ARQUITECTURA</strong>
+                  <span>Diseño & Componentes</span>
+                </div>
+                <div className="arch-connector" />
+                <div className="arch-node">
+                  <small>FASE 03</small>
+                  <strong>PUBLICACIÓN</strong>
+                  <span>Bitácora & Repositorio</span>
+                </div>
+              </div>
+
+              <div className="arch-terminal-card">
+                <div className="arch-terminal-head">
+                  <span className="mono">git log --oneline --graph</span>
+                  <span className="mono">MAIN · 2026</span>
+                </div>
+                <pre className="arch-terminal-code">
+                  <code>
+                    {`* feat(cms): multi-landing, plantillas y métricas por post\n* feat(blog): carrusel de capítulos + fotos y videos\n* fix(ui): diseño editorial unificado y eventos legibles`}
+                  </code>
+                </pre>
+              </div>
+
+              <div className="arch-stamps-row">
+                <div className="arch-stamp-chip">
+                  <small>EDICIÓN</small>
+                  <b>N.º 01 / 2026</b>
+                </div>
+                <div className="arch-stamp-chip">
+                  <small>FORMATO</small>
+                  <b>CÓDIGO + ENSAYO</b>
+                </div>
+                <div className="arch-stamp-chip">
+                  <small>ORIGEN</small>
+                  <b>CHIAPAS, MX</b>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      )}
+
+      <footer className="landing-footer" id="contact" data-chapter="07 / CONTACTO">
+        <div className="footer-contact-grid" data-reveal>
+          <div className="footer-main-wrap">
+            <p className="scribble">{contact?.content_data?.eyebrow ?? "¿construimos algo?"}</p>
+            <h2>
+              HOLA,
+              <br />
+              MUNDO.
+            </h2>
+            <p>
+              {contact?.content_data?.description ??
+                "Disponible para proyectos, prácticas profesionales y colaboraciones técnicas."}
+            </p>
+            <div className="footer-contact-links">
+              <a href="mailto:mg.ernesto.ids@gmail.com">mg.ernesto.ids@gmail.com ↗</a>
+              <a
+                href="https://github.com/ErnestoMG01?tab=repositories"
+                target="_blank"
+                rel="noreferrer noopener"
+              >
+                Repositorios GitHub ↗
+              </a>
+              <a
+                href="https://github.com/ErnestoMG01/Blog-Dev"
+                target="_blank"
+                rel="noreferrer noopener"
+              >
+                Código del proyecto ↗
+              </a>
+            </div>
+          </div>
+
+          <form className="secure-contact-card" onSubmit={submitSecureContact}>
+            <span className="mono">CANAL SEGURO // PROTECCIÓN ANTI-SPAM ACTIVA</span>
+            <h3>ENVIAR CORREO AL AUTOR</h3>
+            <input
+              type="text"
+              name="website"
+              value={honeypot}
+              onChange={(e) => setHoneypot(e.target.value)}
+              tabIndex={-1}
+              autoComplete="off"
+              style={{ display: "none" }}
+            />
+            <label>
+              <span>Tu nombre</span>
+              <input
+                value={senderName}
+                onChange={(e) => setSenderName(e.target.value)}
+                placeholder="Nombre o empresa"
+                required
+              />
+            </label>
+            <label>
+              <span>Tu correo</span>
+              <input
+                type="email"
+                value={senderEmail}
+                onChange={(e) => setSenderEmail(e.target.value)}
+                placeholder="correo@dominio.com"
+                required
+              />
+            </label>
+            <label>
+              <span>Mensaje</span>
+              <textarea
+                rows={3}
+                value={contactMsg}
+                onChange={(e) => setContactMsg(e.target.value)}
+                placeholder="Cuéntame sobre el proyecto o vacante…"
+                required
+              />
+            </label>
+            {contactStatus && <p className="contact-feedback">{contactStatus}</p>}
+            <button type="submit" disabled={sendingContact}>
+              {sendingContact ? "ENVIANDO DE FORMA SEGURA…" : "ENVIAR MENSAJE SEGURO →"}
+            </button>
+          </form>
+        </div>
+
+        <div className="copyright-bar">
+          <strong>© 2026 Ernesto Montes — Todos los derechos reservados.</strong>
+          <span>
+            Portafolio de Desarrollador & Bitácora Dev · Hecho en Chiapas, México · Diseño y código
+            protegidos por derechos de autor.
+          </span>
         </div>
       </footer>
-      <div className="custom-cursor" ref={cursorRef}>
-        <Arrow />
-      </div>
-    </>
-  )
+    </main>
+  );
 }
