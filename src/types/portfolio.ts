@@ -283,6 +283,8 @@ export const DEFAULT_PORTFOLIO_SECTIONS: PortfolioSection[] = [
             "Aplicación interactiva de análisis estadístico que convierte datos complejos en historias visuales fáciles de interpretar.",
           progress: 94,
           subtitle: "https://github.com/ErnestoMG01?tab=repositories",
+          media_url: "assets/temp-proj-stats.jpg",
+          media_type: "image",
         },
         {
           id: "proj-2",
@@ -292,6 +294,8 @@ export const DEFAULT_PORTFOLIO_SECTIONS: PortfolioSection[] = [
             "Plataforma dirigida a agrónomos para llevar registro estructurado de cultivos, parcelas y seguimiento de clientes.",
           progress: 88,
           subtitle: "https://github.com/ErnestoMG01?tab=repositories",
+          media_url: "assets/temp-proj-agrodata.jpg",
+          media_type: "image",
         },
         {
           id: "proj-3",
@@ -301,6 +305,8 @@ export const DEFAULT_PORTFOLIO_SECTIONS: PortfolioSection[] = [
             "Formateador y procesador automatizado de registros de asistencia para agilizar el cálculo de nómina.",
           progress: 92,
           subtitle: "https://github.com/ErnestoMG01/Nomina-RelojChecador",
+          media_url: "assets/temp-proj-nomina.jpg",
+          media_type: "image",
         },
       ],
     },

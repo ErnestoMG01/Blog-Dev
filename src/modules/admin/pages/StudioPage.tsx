@@ -22,6 +22,74 @@ import {
 
 const assetPath = (fileName: string) => `${import.meta.env.BASE_URL}assets/${fileName}`;
 
+const TEMP_STUDIO_COVERS = [
+  assetPath("temp-blog-01-api.jpg"),
+  assetPath("temp-blog-02-python.jpg"),
+  assetPath("temp-blog-03-ui.jpg"),
+  assetPath("temp-blog-04-db.jpg"),
+  assetPath("temp-blog-05-cicd.jpg"),
+  assetPath("temp-blog-06-ai.jpg"),
+];
+
+const FALLBACK_STUDIO_POSTS: Post[] = [
+  {
+    id: 101,
+    title: "Entender los contratos de una API moderna",
+    slug: "contratos-api-moderna",
+    excerpt: "Autenticación JWT, cabeceras y validación con Pydantic.",
+    content: "Construir una API sólida empieza por definir contratos claros entre el cliente y el servidor.",
+    cover_image: TEMP_STUDIO_COVERS[0],
+    status: "published",
+    author: "Ernesto Montes",
+    views: 640,
+    created_at: "2026-03-12T12:00:00Z",
+    updated_at: "2026-03-12T12:00:00Z",
+    published_at: "2026-03-12T12:00:00Z",
+  },
+  {
+    id: 102,
+    title: "Scripts pequeños en Python, gran impacto",
+    slug: "scripts-python-impacto",
+    excerpt: "Pequeñas automatizaciones con Python y Pandas.",
+    content: "Automatizar un proceso manual elimina errores humanos y documenta la lógica del negocio.",
+    cover_image: TEMP_STUDIO_COVERS[1],
+    status: "published",
+    author: "Ernesto Montes",
+    views: 510,
+    created_at: "2026-02-28T12:00:00Z",
+    updated_at: "2026-02-28T12:00:00Z",
+    published_at: "2026-02-28T12:00:00Z",
+  },
+  {
+    id: 103,
+    title: "Diseñar antes de programar interfaces",
+    slug: "disenar-antes-de-programar",
+    excerpt: "Sistemas de diseño y componentes en React.",
+    content: "Un boceto claro define jerarquía visual y estructura antes de programar.",
+    cover_image: TEMP_STUDIO_COVERS[2],
+    status: "published",
+    author: "Ernesto Montes",
+    views: 438,
+    created_at: "2026-02-09T12:00:00Z",
+    updated_at: "2026-02-09T12:00:00Z",
+    published_at: "2026-02-09T12:00:00Z",
+  },
+  {
+    id: 104,
+    title: "Modelado de datos relacionales en la nube",
+    slug: "modelado-datos-nube",
+    excerpt: "FastAPI y SQLAlchemy con PostgreSQL en Supabase.",
+    content: "Preservar la integridad de los datos requiere esquemas claros y despliegues seguros.",
+    cover_image: TEMP_STUDIO_COVERS[3],
+    status: "published",
+    author: "Ernesto Montes",
+    views: 385,
+    created_at: "2026-01-22T12:00:00Z",
+    updated_at: "2026-01-22T12:00:00Z",
+    published_at: "2026-01-22T12:00:00Z",
+  },
+];
+
 const palette = [
   ["Signal Black", "#282828", "40, 40, 40"],
   ["Creamy Milk", "#F8F3EC", "248, 243, 236"],
@@ -197,7 +265,7 @@ export default function StudioPage() {
       } else if (metricsData?.managed_landings?.length) {
         setLandings(metricsData.managed_landings);
       }
-      setPosts(postsData);
+      setPosts(postsData.length > 0 ? postsData : FALLBACK_STUDIO_POSTS);
       setMessages(inboxData);
       setUsers(usersData);
     } catch {
@@ -542,7 +610,9 @@ export default function StudioPage() {
           </strong>
         </div>
         <div className="studio-user">
-          <b>EM</b>
+          <b style={{ overflow: "hidden", padding: 0 }}>
+            <img src={assetPath("2f3c7.png")} alt="Ernesto Montes" style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+          </b>
           <span>
             ● ADMIN ACTIVO
             <br />
@@ -865,12 +935,12 @@ export default function StudioPage() {
             <Link to="/admin/drafts/new">+ CREAR NOTA</Link>
           </header>
           <div className="latest-posts">
-            {posts.slice(0, 4).map((post) => (
-              <Link to={`/admin/drafts/${post.id}`} key={post.id}>
+            {posts.slice(0, 4).map((post, index) => (
+              <Link to={post.id >= 100 ? `/blog/${post.slug}` : `/admin/drafts/${post.id}`} key={post.id}>
                 <div>
                   <img
-                    src={post.cover_image || assetPath("2f3c7.png")}
-                    alt=""
+                    src={post.cover_image || TEMP_STUDIO_COVERS[index % TEMP_STUDIO_COVERS.length]}
+                    alt={post.title}
                     style={{ width: "100%", height: "100%", objectFit: "cover" }}
                   />
                 </div>

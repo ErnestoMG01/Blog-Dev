@@ -10,6 +10,23 @@ import { isAuthenticated } from "../../../services/authService";
 
 const assetPath = (fileName: string) => `${import.meta.env.BASE_URL}assets/${fileName}`;
 
+const TEMP_BLOG_COVERS = [
+  assetPath("temp-blog-01-api.jpg"),
+  assetPath("temp-blog-02-python.jpg"),
+  assetPath("temp-blog-03-ui.jpg"),
+  assetPath("temp-blog-04-db.jpg"),
+  assetPath("temp-blog-05-cicd.jpg"),
+  assetPath("temp-blog-06-ai.jpg"),
+];
+
+const resolveCoverUrl = (rawUrl?: string | null, index = 0) => {
+  const clean = rawUrl?.trim();
+  if (!clean) return TEMP_BLOG_COVERS[index % TEMP_BLOG_COVERS.length];
+  if (/^(https?:|data:|blob:)/i.test(clean)) return clean;
+  if (clean.startsWith(import.meta.env.BASE_URL)) return clean;
+  return `${import.meta.env.BASE_URL}${clean.replace(/^\/+/, "")}`;
+};
+
 type DisplayPost = {
   id: number;
   title: string;
@@ -39,7 +56,7 @@ const FALLBACK_POSTS: DisplayPost[] = [
     views: 640,
     readingProgress: 84,
     publishedAt: "2026-03-12T12:00:00Z",
-    coverUrl: assetPath("2f3c7.png"),
+    coverUrl: TEMP_BLOG_COVERS[0],
     isVideoCover: false,
   },
   {
@@ -55,7 +72,7 @@ const FALLBACK_POSTS: DisplayPost[] = [
     views: 510,
     readingProgress: 76,
     publishedAt: "2026-02-28T12:00:00Z",
-    coverUrl: assetPath("2f3c7.png"),
+    coverUrl: TEMP_BLOG_COVERS[1],
     isVideoCover: false,
   },
   {
@@ -71,7 +88,7 @@ const FALLBACK_POSTS: DisplayPost[] = [
     views: 438,
     readingProgress: 79,
     publishedAt: "2026-02-09T12:00:00Z",
-    coverUrl: assetPath("2f3c7.png"),
+    coverUrl: TEMP_BLOG_COVERS[2],
     isVideoCover: false,
   },
   {
@@ -87,7 +104,39 @@ const FALLBACK_POSTS: DisplayPost[] = [
     views: 385,
     readingProgress: 71,
     publishedAt: "2026-01-22T12:00:00Z",
-    coverUrl: assetPath("2f3c7.png"),
+    coverUrl: TEMP_BLOG_COVERS[3],
+    isVideoCover: false,
+  },
+  {
+    id: 105,
+    title: "Despliegue continuo con GitHub Actions y Render",
+    slug: "despliegue-continuo-ci-cd",
+    category: "Ingeniería",
+    excerpt:
+      "Automatización de builds en Vite, validación de ramas y sincronización entre frontend estático y API en la nube.",
+    content:
+      "Un pipeline CI/CD bien configurado convierte cada commit en una entrega verificable y reduce el riesgo operativo.",
+    readTime: 6,
+    views: 342,
+    readingProgress: 82,
+    publishedAt: "2026-01-10T12:00:00Z",
+    coverUrl: TEMP_BLOG_COVERS[4],
+    isVideoCover: false,
+  },
+  {
+    id: 106,
+    title: "Visualización estadística e IA aplicada",
+    slug: "visualizacion-estadistica-ia",
+    category: "Datos",
+    excerpt:
+      "Explorando distribuciones, métricas de retención y modelos analíticos con SciPy, Pandas e interfaces interactivas.",
+    content:
+      "Traducir métricas crudas en representaciones visuales claras permite tomar mejores decisiones de producto e ingeniería.",
+    readTime: 9,
+    views: 298,
+    readingProgress: 74,
+    publishedAt: "2025-12-19T12:00:00Z",
+    coverUrl: TEMP_BLOG_COVERS[5],
     isVideoCover: false,
   },
 ];
@@ -96,7 +145,7 @@ function mapPostToDisplay(post: Post, index: number): DisplayPost {
   const words = Math.max(1, (post.content || "").split(/\s+/).length);
   const readTime = Math.max(2, Math.round(words / 180));
   const categories = ["Arquitectura", "Frontend", "Python", "Datos", "Ingeniería"];
-  const coverUrl = post.cover_image || assetPath("2f3c7.png");
+  const coverUrl = resolveCoverUrl(post.cover_image, index);
   return {
     id: post.id,
     title: post.title,
@@ -378,7 +427,9 @@ export function BlogFeedPage() {
 
           {isAdmin && (
             <div className="composer">
-              <div className="avatar">EM</div>
+              <div className="avatar" style={{ overflow: "hidden", padding: 0 }}>
+                <img src={assetPath("2f3c7.png")} alt="Ernesto Montes" style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+              </div>
               <button
                 type="button"
                 className="composer-prompt"
@@ -456,7 +507,9 @@ export function BlogFeedPage() {
             {filtered.slice(0, visibleCount).map((post) => (
               <article className="post-card" key={post.id}>
                 <header>
-                  <div className="avatar">EM</div>
+                  <div className="avatar" style={{ overflow: "hidden", padding: 0 }}>
+                    <img src={assetPath("2f3c7.png")} alt="Ernesto Montes" style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+                  </div>
                   <div>
                     <strong>Ernesto Montes</strong>
                     <span>

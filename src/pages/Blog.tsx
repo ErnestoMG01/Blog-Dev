@@ -23,6 +23,29 @@ import {
 
 const assetPath = (fileName: string) => `${import.meta.env.BASE_URL}assets/${fileName}`;
 
+const TEMP_PROJECT_IMAGES = [
+  assetPath("temp-proj-stats.jpg"),
+  assetPath("temp-proj-agrodata.jpg"),
+  assetPath("temp-proj-nomina.jpg"),
+];
+
+const TEMP_BLOG_THUMBNAILS = [
+  assetPath("temp-blog-01-api.jpg"),
+  assetPath("temp-blog-02-python.jpg"),
+  assetPath("temp-blog-03-ui.jpg"),
+  assetPath("temp-blog-04-db.jpg"),
+  assetPath("temp-blog-05-cicd.jpg"),
+  assetPath("temp-blog-06-ai.jpg"),
+];
+
+const resolveMediaUrl = (url?: string | null, fallback?: string): string | null => {
+  const raw = url?.trim();
+  if (!raw) return fallback ?? null;
+  if (/^(https?:|data:|blob:)/i.test(raw)) return raw;
+  if (raw.startsWith(import.meta.env.BASE_URL)) return raw;
+  return `${import.meta.env.BASE_URL}${raw.replace(/^\/+/, "")}`;
+};
+
 const scrollToId = (id: string, event?: MouseEvent) => {
   if (event) event.preventDefault();
   const clean = id.replace(/^#/, "");
@@ -44,25 +67,49 @@ function SectionHeading({ section, index }: { section: PortfolioSection; index: 
   );
 }
 
-function MediaPreview({ url, alt }: { url?: string | null; alt: string }) {
-  if (!url) return null;
-  const isVideo = /\.(mp4|webm|ogg)(\?|$)/i.test(url);
+function MediaPreview({
+  url,
+  fallback,
+  alt,
+  framed = false,
+}: {
+  url?: string | null;
+  fallback?: string;
+  alt: string;
+  framed?: boolean;
+}) {
+  const resolved = resolveMediaUrl(url, fallback);
+  if (!resolved) return null;
+  const isVideo = /\.(mp4|webm|ogg)(\?|$)/i.test(resolved);
+  if (framed) {
+    return (
+      <div className="project-media-frame">
+        {isVideo ? (
+          <video src={resolved} controls playsInline preload="metadata" />
+        ) : (
+          <img src={resolved} alt={alt} loading="lazy" />
+        )}
+        <span className="project-media-badge">VISTA PREVIA</span>
+      </div>
+    );
+  }
   if (isVideo) {
     return (
       <video
-        src={url}
+        src={resolved}
         controls
         playsInline
         preload="metadata"
-        style={{ width: "100%", maxHeight: 260, objectFit: "cover", marginTop: 12 }}
+        style={{ width: "100%", maxHeight: 220, objectFit: "cover", marginTop: 12, border: "2px solid var(--ink)" }}
       />
     );
   }
   return (
     <img
-      src={url}
+      src={resolved}
       alt={alt}
-      style={{ width: "100%", maxHeight: 240, objectFit: "cover", marginTop: 12 }}
+      loading="lazy"
+      style={{ width: "100%", maxHeight: 200, objectFit: "cover", marginTop: 12, border: "2px solid var(--ink)" }}
     />
   );
 }
@@ -82,6 +129,21 @@ export default function Blog() {
   const [activeEvent, setActiveEvent] = useState<number | null>(0);
   const [activeNav, setActiveNav] = useState("top");
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [twilight, setTwilight] = useState(
+    () => typeof window !== "undefined" && window.localStorage.getItem("ernesto-theme") === "twilight",
+  );
+
+  const toggleTheme = () => {
+    const next = !twilight;
+    setTwilight(next);
+    if (next) {
+      document.documentElement.dataset.theme = "twilight";
+      window.localStorage.setItem("ernesto-theme", "twilight");
+    } else {
+      delete document.documentElement.dataset.theme;
+      window.localStorage.setItem("ernesto-theme", "day");
+    }
+  };
 
   // Secure contact form state
   const [senderName, setSenderName] = useState("");
@@ -263,7 +325,7 @@ export default function Blog() {
         title="Ernesto Montes | Portafolio de Desarrollador & Bitácora Dev"
         description="Portafolio de ingeniería de software, proyectos con código conectado a GitHub y bitácora técnica desde Chiapas, México."
       />
-      <ProgressRail label="01 / PRESENTACIÓN" allowTheme />
+      <ProgressRail label="01 / PRESENTACIÓN" />
 
       <header className="landing-topnav" aria-label="Menú de secciones de la landing">
         <a className="topnav-brand" href="#top" onClick={(e) => scrollToId("top", e)}>
@@ -305,6 +367,23 @@ export default function Blog() {
           <Link to="/blog" className="topnav-pill">
             Bitácora ↗
           </Link>
+          <button
+            type="button"
+            className="theme-icon-btn"
+            onClick={toggleTheme}
+            aria-label="Cambiar apariencia"
+          >
+            {twilight ? (
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="4" />
+                <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+              </svg>
+            ) : (
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+              </svg>
+            )}
+          </button>
           <button
             type="button"
             className="topnav-burger"
@@ -578,7 +657,9 @@ export default function Blog() {
                     </div>
                     <MediaPreview
                       url={projectItems[activeProject].media_url}
+                      fallback={TEMP_PROJECT_IMAGES[activeProject % TEMP_PROJECT_IMAGES.length]}
                       alt={projectItems[activeProject].title}
+                      framed
                     />
                     <div className="preview-data">
                       <span style={{ "--bar-h": "38%" } as CSSProperties} />
@@ -697,7 +778,11 @@ export default function Blog() {
                   <p className="mono">{item.meta ?? item.subtitle}</p>
                   <h3>{item.title}</h3>
                   <p>{item.description}</p>
-                  <MediaPreview url={item.media_url} alt={item.title} />
+                  <MediaPreview
+                    url={item.media_url}
+                    fallback={TEMP_BLOG_THUMBNAILS[itemIndex % TEMP_BLOG_THUMBNAILS.length]}
+                    alt={item.title}
+                  />
                   <BlockProgress value={item.progress ?? 75} />
                 </article>
               ),
@@ -724,9 +809,14 @@ export default function Blog() {
               <div className="journal-notes-list">
                 {blogItems.slice(0, 3).map((item, index) => (
                   <article className="journal-note-item" key={item.id ?? item.title}>
-                    <span>0{index + 1}</span>
+                    <img
+                      className="journal-note-thumb"
+                      src={resolveMediaUrl(item.media_url, TEMP_BLOG_THUMBNAILS[index % TEMP_BLOG_THUMBNAILS.length]) ?? TEMP_BLOG_THUMBNAILS[0]}
+                      alt={item.title}
+                      loading="lazy"
+                    />
                     <div>
-                      <small>{item.meta ?? "ARTÍCULO TÉCNICO"}</small>
+                      <small>0{index + 1} · {item.meta ?? "ARTÍCULO TÉCNICO"}</small>
                       <b>{item.title}</b>
                       {item.description && <p>{item.description}</p>}
                     </div>

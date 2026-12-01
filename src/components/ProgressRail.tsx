@@ -7,22 +7,14 @@ const views = [
   ["03", "Studio", "/studio"],
 ] as const;
 
-export default function ProgressRail({
-  label,
-  allowTheme = false,
-}: {
-  label: string;
-  allowTheme?: boolean;
-}) {
+export default function ProgressRail({ label }: { label: string }) {
   const [progress, setProgress] = useState(0);
   const [section, setSection] = useState(label);
-  const [twilight, setTwilight] = useState(false);
 
   useEffect(() => {
     const savedTheme = window.localStorage.getItem("ernesto-theme");
     if (savedTheme === "twilight") {
       document.documentElement.dataset.theme = "twilight";
-      setTwilight(true);
     }
     const update = () => {
       const max = document.documentElement.scrollHeight - window.innerHeight;
@@ -43,18 +35,6 @@ export default function ProgressRail({
     };
   }, []);
 
-  const toggleTheme = () => {
-    const next = !twilight;
-    setTwilight(next);
-    if (next) {
-      document.documentElement.dataset.theme = "twilight";
-      window.localStorage.setItem("ernesto-theme", "twilight");
-    } else {
-      delete document.documentElement.dataset.theme;
-      window.localStorage.setItem("ernesto-theme", "day");
-    }
-  };
-
   return (
     <>
       <div className="progress-head">
@@ -71,12 +51,6 @@ export default function ProgressRail({
             <span>{name}</span>
           </Link>
         ))}
-        {allowTheme && (
-          <button type="button" className="rail-action" onClick={toggleTheme} title="Cambiar tema">
-            <b>{twilight ? "D" : "N"}</b>
-            <span>{twilight ? "Modo día" : "Modo oscuro"}</span>
-          </button>
-        )}
         <Link className="rail-action admin-rail-link" to="/studio" title="Acceso administrador">
           <b>🔒</b>
           <span>Admin</span>
