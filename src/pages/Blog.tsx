@@ -155,7 +155,7 @@ export default function Blog() {
       observer.disconnect();
       window.removeEventListener("scroll", onScroll);
     };
-  }, [sections]);
+  }, [sections, activeProject, activeTool, toolFilter, currentSlug]);
 
   const handleHeroPointer = (event: PointerEvent<HTMLElement>) => {
     const rect = event.currentTarget.getBoundingClientRect();
@@ -551,72 +551,73 @@ export default function Blog() {
             ))}
           </div>
           {projectItems[activeProject] && (
-            <article
-              className="project-showcase project-slide-stage"
-              key={projectItems[activeProject].id ?? activeProject}
-              data-reveal
-            >
-              <div className="project-preview">
-                <div className="preview-bar">
-                  <i />
-                  <i />
-                  <i />
-                  <span>
-                    BLUEPRINT // 0{activeProject + 1} — {projectItems[activeProject].title}
-                  </span>
-                </div>
-                <div className="preview-blueprint-stage">
-                  <div className="blueprint-scanline" aria-hidden="true" />
-                  <div className="blueprint-schematic" aria-hidden="true">
-                    <div className="schematic-node">INPUT // DATA</div>
-                    <div className="schematic-wire" />
-                    <div className="schematic-node active">
-                      CORE // {projectItems[activeProject].title}
+            <div data-reveal>
+              <article
+                className="project-showcase project-slide-stage"
+                key={projectItems[activeProject].id ?? activeProject}
+              >
+                <div className="project-preview">
+                  <div className="preview-bar">
+                    <i />
+                    <i />
+                    <i />
+                    <span>
+                      BLUEPRINT // 0{activeProject + 1} — {projectItems[activeProject].title}
+                    </span>
+                  </div>
+                  <div className="preview-blueprint-stage">
+                    <div className="blueprint-scanline" aria-hidden="true" />
+                    <div className="blueprint-schematic" aria-hidden="true">
+                      <div className="schematic-node">INPUT // DATA</div>
+                      <div className="schematic-wire" />
+                      <div className="schematic-node active">
+                        CORE // {projectItems[activeProject].title}
+                      </div>
+                      <div className="schematic-wire" />
+                      <div className="schematic-node">OUTPUT // UI</div>
                     </div>
-                    <div className="schematic-wire" />
-                    <div className="schematic-node">OUTPUT // UI</div>
+                    <MediaPreview
+                      url={projectItems[activeProject].media_url}
+                      alt={projectItems[activeProject].title}
+                    />
+                    <div className="preview-data">
+                      <span style={{ "--bar-h": "38%" } as CSSProperties} />
+                      <span style={{ "--bar-h": "72%" } as CSSProperties} />
+                      <span style={{ "--bar-h": "54%" } as CSSProperties} />
+                      <span style={{ "--bar-h": "92%" } as CSSProperties} />
+                      <span style={{ "--bar-h": "68%" } as CSSProperties} />
+                      <b>{projectItems[activeProject].title.slice(0, 2).toUpperCase()}</b>
+                    </div>
                   </div>
-                  <MediaPreview
-                    url={projectItems[activeProject].media_url}
-                    alt={projectItems[activeProject].title}
+                </div>
+                <div className="project-narrative">
+                  <span className="mono">
+                    {projectItems[activeProject].meta ?? "PROYECTO DESTACADO"}
+                  </span>
+                  <h3>{projectItems[activeProject].title}</h3>
+                  <p>{projectItems[activeProject].description}</p>
+                  <BlockProgress
+                    value={projectItems[activeProject].progress ?? 85}
+                    label="Avance de implementación"
                   />
-                  <div className="preview-data">
-                    <span style={{ "--bar-h": "38%" } as CSSProperties} />
-                    <span style={{ "--bar-h": "72%" } as CSSProperties} />
-                    <span style={{ "--bar-h": "54%" } as CSSProperties} />
-                    <span style={{ "--bar-h": "92%" } as CSSProperties} />
-                    <span style={{ "--bar-h": "68%" } as CSSProperties} />
-                    <b>{projectItems[activeProject].title.slice(0, 2).toUpperCase()}</b>
+                  <div className="project-links-row">
+                    <a
+                      href={
+                        projectItems[activeProject].subtitle ||
+                        "https://github.com/ErnestoMG01?tab=repositories"
+                      }
+                      target="_blank"
+                      rel="noreferrer noopener"
+                    >
+                      Ver repositorio GitHub ↗
+                    </a>
+                    <a href="#contact" onClick={(e) => scrollToId("contact", e)}>
+                      Solicitar demo
+                    </a>
                   </div>
                 </div>
-              </div>
-              <div className="project-narrative">
-                <span className="mono">
-                  {projectItems[activeProject].meta ?? "PROYECTO DESTACADO"}
-                </span>
-                <h3>{projectItems[activeProject].title}</h3>
-                <p>{projectItems[activeProject].description}</p>
-                <BlockProgress
-                  value={projectItems[activeProject].progress ?? 85}
-                  label="Avance de implementación"
-                />
-                <div className="project-links-row">
-                  <a
-                    href={
-                      projectItems[activeProject].subtitle ||
-                      "https://github.com/ErnestoMG01?tab=repositories"
-                    }
-                    target="_blank"
-                    rel="noreferrer noopener"
-                  >
-                    Ver repositorio GitHub ↗
-                  </a>
-                  <a href="#contact" onClick={(e) => scrollToId("contact", e)}>
-                    Solicitar demo
-                  </a>
-                </div>
-              </div>
-            </article>
+              </article>
+            </div>
           )}
         </section>
       )}

@@ -2118,7 +2118,7 @@ pre {
   box-shadow: 14px 14px 0 var(--ink);
 }
 .project-slide-stage {
-  animation: projectEditorialSlide 0.48s cubic-bezier(0.22, 1, 0.36, 1);
+  animation: projectEditorialSlide 0.48s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 @keyframes projectEditorialSlide {
   from {
