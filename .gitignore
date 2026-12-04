@@ -3,6 +3,7 @@ dist/
 build/
 .cache/
 .env*
+!.env.example
 .vite/
 vite.config.*.timestamp-*
 *.tsbuildinfo
@@ -10,13 +11,7 @@ vite.config.*.timestamp-*
 logs/
 *.log
 
-# Backend generated files and local database
-__pycache__/
-*.py[cod]
-backend/*.db
-backend/*.sqlite
-backend/*.sqlite3
-backend/app/static/uploads/
+# La API vive en el repositorio Blog-Dev-API
 .claude-replay.*
 .tmp-*
 /.figma/design-context/
