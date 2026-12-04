@@ -180,7 +180,7 @@ export default function Blog() {
 
     if (!sessionStorage.getItem(`viewed_landing_${currentSlug}`)) {
       sessionStorage.setItem(`viewed_landing_${currentSlug}`, "true");
-      portfolioService.registerLandingView().catch(() => undefined);
+      portfolioService.registerLandingView(currentSlug).catch(() => undefined);
     }
 
     return () => {

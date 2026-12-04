@@ -41,6 +41,9 @@ export type ManagedLanding = {
   uniqueVisitors: number;
   avgRetentionMin: number;
   color: string;
+  visitsPublic?: number;
+  visitsOwner?: number;
+  visitsTotal?: number;
 };
 
 export type PortfolioTheme = {
@@ -71,6 +74,9 @@ export type TopPostMetric = {
   slug: string;
   status?: string;
   views: number;
+  views_public?: number;
+  views_owner?: number;
+  views_total?: number;
   unique_visitors?: number;
   read_time_min?: number;
   reading_progress?: number;
@@ -81,12 +87,20 @@ export type DashboardMetrics = {
   drafts: number;
   posts: number;
   views: number;
+  views_public?: number;
+  views_owner?: number;
+  views_total?: number;
   landing_views?: number;
+  landing_views_public?: number;
+  landing_views_owner?: number;
+  landing_views_total?: number;
+  exclude_owner?: boolean;
   total_sections?: number;
   visible_sections?: number;
   messages_count?: number;
   users_count?: number;
   managed_landings?: ManagedLanding[];
+  landings?: ManagedLanding[];
   top_posts?: TopPostMetric[];
 };
 

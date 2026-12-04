@@ -16,9 +16,33 @@ import {
   DEFAULT_PORTFOLIO_SECTIONS,
   type AdminUser,
   type ContactMessage,
+  type DashboardMetrics,
   type ManagedLanding,
   type PortfolioSection,
 } from "../../../types/portfolio";
+
+const OWNER_FILTER_STORAGE_KEY = "studio-exclude-own-views";
+
+const mergeLandingStats = (
+  base: ManagedLanding[],
+  stats: ManagedLanding[] | undefined,
+): ManagedLanding[] => {
+  if (!stats?.length) return base;
+  const byId = new Map(stats.map((item) => [item.id, item]));
+  return base.map((item) => {
+    const match = byId.get(item.id);
+    if (!match) return item;
+    return {
+      ...item,
+      visits: match.visits ?? item.visits,
+      uniqueVisitors: match.uniqueVisitors ?? item.uniqueVisitors,
+      avgRetentionMin: match.avgRetentionMin ?? item.avgRetentionMin,
+      visitsPublic: match.visitsPublic,
+      visitsOwner: match.visitsOwner,
+      visitsTotal: match.visitsTotal,
+    };
+  });
+};
 
 const assetPath = (fileName: string) => `${import.meta.env.BASE_URL}assets/${fileName}`;
 
@@ -234,6 +258,10 @@ export default function StudioPage() {
   const [sections, setSections] = useState<PortfolioSection[]>(DEFAULT_PORTFOLIO_SECTIONS);
   const [posts, setPosts] = useState<Post[]>([]);
   const [landings, setLandings] = useState<ManagedLanding[]>(DEFAULT_MANAGED_LANDINGS);
+  const [metrics, setMetrics] = useState<DashboardMetrics | null>(null);
+  const [excludeOwnViews, setExcludeOwnViews] = useState<boolean>(
+    () => window.localStorage.getItem(OWNER_FILTER_STORAGE_KEY) === "1",
+  );
   const [messages, setMessages] = useState<ContactMessage[]>([]);
   const [users, setUsers] = useState<AdminUser[]>([]);
   const [selectedLandingId, setSelectedLandingId] = useState<string>("all");
@@ -260,10 +288,13 @@ export default function StudioPage() {
         portfolioService.listUsers().catch(() => []),
       ]);
       if (portfolioData?.sections?.length) setSections(portfolioData.sections);
-      if (portfolioData?.theme?.site_meta?.managed_landings?.length) {
-        setLandings(portfolioData.theme.site_meta.managed_landings);
-      } else if (metricsData?.managed_landings?.length) {
-        setLandings(metricsData.managed_landings);
+      setMetrics(metricsData);
+      const themeLandings = portfolioData?.theme?.site_meta?.managed_landings;
+      const metricsLandings = metricsData?.managed_landings ?? metricsData?.landings;
+      if (themeLandings?.length) {
+        setLandings(mergeLandingStats(themeLandings, metricsLandings));
+      } else if (metricsLandings?.length) {
+        setLandings(metricsLandings);
       }
       setPosts(postsData.length > 0 ? postsData : FALLBACK_STUDIO_POSTS);
       setMessages(inboxData);
@@ -281,6 +312,12 @@ export default function StudioPage() {
 
   const periodFactor = range === "7D" ? 0.28 : range === "30D" ? 1 : range === "6M" ? 3.8 : 7.4;
 
+  const landingViewsSelected = (item: ManagedLanding) => {
+    const total = item.visitsTotal ?? item.visits ?? 0;
+    const owner = item.visitsOwner ?? 0;
+    return Math.max(0, excludeOwnViews ? total - owner : total);
+  };
+
   const scopedLandings = useMemo(
     () =>
       selectedLandingId === "all"
@@ -291,16 +328,24 @@ export default function StudioPage() {
 
   const totalLandingVisits = useMemo(
     () =>
-      Math.round(scopedLandings.reduce((acc, item) => acc + item.visits, 0) * periodFactor),
-    [scopedLandings, periodFactor],
+      Math.round(
+        scopedLandings.reduce((acc, item) => acc + landingViewsSelected(item), 0) *
+          periodFactor,
+      ),
+    [scopedLandings, periodFactor, excludeOwnViews],
   );
 
   const totalUniqueVisitors = useMemo(
     () =>
       Math.round(
-        scopedLandings.reduce((acc, item) => acc + item.uniqueVisitors, 0) * periodFactor,
+        scopedLandings.reduce((acc, item) => {
+          const total = item.visitsTotal ?? item.visits ?? 0;
+          const selected = landingViewsSelected(item);
+          const ratio = total > 0 ? selected / total : 1;
+          return acc + Math.round((item.uniqueVisitors ?? 0) * ratio);
+        }, 0) * periodFactor,
       ),
-    [scopedLandings, periodFactor],
+    [scopedLandings, periodFactor, excludeOwnViews],
   );
 
   const avgRetention = useMemo(() => {
@@ -309,25 +354,55 @@ export default function StudioPage() {
     return Number((sum / scopedLandings.length).toFixed(1));
   }, [scopedLandings]);
 
-  const blogViews = useMemo(
-    () => Math.round(posts.reduce((total, post) => total + (post.views ?? 0), 0) * periodFactor),
-    [posts, periodFactor],
-  );
+  const reportPosts = useMemo(() => {
+    const stats = new Map((metrics?.top_posts ?? []).map((item) => [item.id, item]));
+    return posts.map((post) => {
+      const stat = stats.get(post.id);
+      const viewsTotal = stat?.views_total ?? post.views ?? 0;
+      const viewsOwner = stat?.views_owner ?? 0;
+      const viewsPublic = Math.max(0, viewsTotal - viewsOwner);
+      const views = Math.max(0, excludeOwnViews ? viewsTotal - viewsOwner : viewsTotal);
+      return { ...post, views, viewsPublic, viewsOwner, viewsTotal };
+    });
+  }, [posts, metrics, excludeOwnViews]);
+
+  const blogViews = useMemo(() => {
+    const total =
+      metrics?.views_total ?? posts.reduce((acc, post) => acc + (post.views ?? 0), 0);
+    const owner = metrics?.views_owner ?? 0;
+    return Math.round(
+      Math.max(0, excludeOwnViews ? total - owner : total) * periodFactor,
+    );
+  }, [metrics, posts, excludeOwnViews, periodFactor]);
 
   const filteredPosts = useMemo(
     () =>
-      posts.filter((post) =>
+      reportPosts.filter((post) =>
         `${post.title} ${post.excerpt}`.toLowerCase().includes(postQuery.toLowerCase()),
       ),
-    [posts, postQuery],
+    [reportPosts, postQuery],
   );
 
   const bars = useMemo(() => chartData[range] ?? chartData["30D"], [range]);
 
   const leaderPost = useMemo(
-    () => [...posts].sort((a, b) => (b.views ?? 0) - (a.views ?? 0))[0] ?? null,
-    [posts],
+    () => [...reportPosts].sort((a, b) => (b.views ?? 0) - (a.views ?? 0))[0] ?? null,
+    [reportPosts],
   );
+
+  const ownerViewsRegistered =
+    (metrics?.views_owner ?? 0) + (metrics?.landing_views_owner ?? 0);
+
+  const toggleExcludeOwnViews = () => {
+    const next = !excludeOwnViews;
+    setExcludeOwnViews(next);
+    window.localStorage.setItem(OWNER_FILTER_STORAGE_KEY, next ? "1" : "0");
+    setNotice(
+      next
+        ? `Vistas propias excluidas (${ownerViewsRegistered.toLocaleString("es-MX")} registradas). Las visitas anteriores al cambio permanecen en el histórico.`
+        : "Mostrando todas las vistas, incluidas las propias.",
+    );
+  };
 
   if (!authed) return <AdminLogin onSuccess={() => setAuthed(true)} />;
 
@@ -522,6 +597,9 @@ export default function StudioPage() {
       "Titulo",
       "Slug",
       "Vistas",
+      "Vistas_Publicas",
+      "Vistas_Propias",
+      "Vistas_Totales",
       "Lectores_Unicos",
       "Tiempo_Lectura_Min",
       "Progreso_Promedio_Pct",
@@ -537,6 +615,9 @@ export default function StudioPage() {
         `"${post.title.replace(/"/g, '""')}"`,
         post.slug,
         views,
+        Math.round((post.viewsPublic ?? 0) * periodFactor),
+        Math.round((post.viewsOwner ?? 0) * periodFactor),
+        Math.round((post.viewsTotal ?? post.views ?? 0) * periodFactor),
         Math.round(views * 0.76),
         readTime,
         readProg,
@@ -668,6 +749,18 @@ export default function StudioPage() {
             </button>
           ))}
         </div>
+        <div className="range-tabs" role="group" aria-label="Filtro de vistas propias">
+          <button
+            type="button"
+            className={excludeOwnViews ? "active" : ""}
+            onClick={toggleExcludeOwnViews}
+            aria-pressed={excludeOwnViews}
+            title="Excluye del cálculo las visitas registradas con tu sesión de administrador. Las visitas anteriores a este cambio permanecen en el histórico."
+            style={{ padding: "7px 12px", fontSize: 9, fontWeight: 700, letterSpacing: "0.06em" }}
+          >
+            {excludeOwnViews ? "MOSTRAR MIS VISTAS" : "EXCLUIR MIS VISTAS"}
+          </button>
+        </div>
         <div className="range-tabs">
           {Object.keys(chartData).map((item) => (
             <button
@@ -693,7 +786,11 @@ export default function StudioPage() {
           <header>
             <span>01 / RESUMEN GLOBAL ({range})</span>
             <small className="mono">
-              {selectedLandingId === "all" ? "MULTI-SITIO ACTIVO" : "VISTA FILTRADA"}
+              {excludeOwnViews
+                ? "MIS VISTAS EXCLUIDAS"
+                : selectedLandingId === "all"
+                  ? "MULTI-SITIO ACTIVO"
+                  : "VISTA FILTRADA"}
             </small>
           </header>
           <div className="quadrant-2x2">
@@ -888,9 +985,9 @@ export default function StudioPage() {
                   : `VISITAS EN LANDINGS / ${range}`}
               </span>
               <div className="bars interactive-bars">
-                {histogramMode === "posts" && posts.length > 0
-                  ? posts.map((post) => {
-                      const maxViews = Math.max(1, ...posts.map((p) => p.views ?? 1));
+                {histogramMode === "posts" && reportPosts.length > 0
+                  ? reportPosts.map((post) => {
+                      const maxViews = Math.max(1, ...reportPosts.map((p) => p.views ?? 1));
                       const pct = Math.max(18, Math.round(((post.views ?? 1) / maxViews) * 100));
                       return (
                         <button
@@ -935,7 +1032,7 @@ export default function StudioPage() {
             <Link to="/admin/drafts/new">+ CREAR NOTA</Link>
           </header>
           <div className="latest-posts">
-            {posts.slice(0, 4).map((post, index) => (
+            {reportPosts.slice(0, 4).map((post, index) => (
               <Link to={post.id >= 100 ? `/blog/${post.slug}` : `/admin/drafts/${post.id}`} key={post.id}>
                 <div>
                   <img

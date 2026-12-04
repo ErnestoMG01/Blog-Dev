@@ -33,8 +33,15 @@ export type UpdateSectionInput = {
 export const portfolioService = {
   getPublic: (pageSlug = "main") =>
     apiClient<PortfolioPayload>(`/portfolio?page_slug=${encodeURIComponent(pageSlug)}`),
-  registerLandingView: () =>
-    apiClient<{ landing_views: number }>("/portfolio/view", { method: "POST" }),
+  registerLandingView: (pageSlug = "main") =>
+    apiClient<{
+      landing_views: number;
+      landing_views_public?: number;
+      landing_views_owner?: number;
+      landing_views_page?: number;
+      page_slug?: string;
+      owner_view?: boolean;
+    }>(`/portfolio/view?page_slug=${encodeURIComponent(pageSlug)}`, { method: "POST" }),
   getAdmin: (pageSlug?: string) =>
     apiClient<PortfolioPayload>(
       pageSlug ? `/portfolio/admin?page_slug=${encodeURIComponent(pageSlug)}` : "/portfolio/admin",
@@ -97,5 +104,8 @@ export const portfolioService = {
       method: "POST",
       body: JSON.stringify(payload),
     }),
-  getMetrics: () => apiClient<DashboardMetrics>("/metrics"),
+  getMetrics: (excludeOwn = false) =>
+    apiClient<DashboardMetrics>(
+      `/metrics${excludeOwn ? "?exclude_owner=true" : ""}`,
+    ),
 };
