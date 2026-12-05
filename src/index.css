@@ -3853,6 +3853,12 @@ html[data-theme='twilight'] .project-narrative h3 {
   }
 }
 
+@media (max-width: 380px) {
+  .blog-intro::after {
+    display: none;
+  }
+}
+
 .topnav-page-select { padding: 7px 10px; border: 1.5px solid var(--ink); background: var(--paper); color: var(--ink); font: 700 10px/1 var(--font-mono); text-transform: uppercase; }
 .footer-contact-grid { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 40px; align-items: start; }
 .secure-contact-card { padding: 28px; background: #173e46; color: var(--paper); border: 3px solid var(--paper); box-shadow: 10px 10px 0 #d45e37; display: flex; flex-direction: column; gap: 14px; }
