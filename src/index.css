@@ -10,21 +10,28 @@
 
 
 :root {
-  --charcoal: #0d0f11;
-  --surface: #14161a;
-  --surface-2: #0d1014;
-  --line: #2a2d35;
+  --font-display: "Barlow Condensed", sans-serif;
+  --font-body: "DM Sans", sans-serif;
+  --font-mono: "JetBrains Mono", monospace;
+  --font-scribble: "Rock Salt", cursive;
+}
+
+:root {
+  --charcoal: #181a1e;
+  --surface: #262930;
+  --surface-2: #1e2025;
+  --line: #353942;
   --cream: #f8f3ec;
-  --stone: #8b8a85;
+  --stone: #b5b4ac;
   --slate: #526488;
-  --coral: #ff6b6b;
-  --green: #48bb78;
-  --azure: #38bdf8;
-  --lemon: #f6e05e;
-  --purple: #a78bfa;
-  --ink: #0d0f11;
-  --paper: #24272e;
-  --teal: #319795;
+  --coral: #ff5e54;
+  --green: #2bbf5d;
+  --azure: #1283eb;
+  --lemon: #ffe459;
+  --purple: #7b61ff;
+  --ink: #172124;
+  --paper: #e9ddc6;
+  --teal: #2e666b;
 }
 
 * {
@@ -1518,16 +1525,10 @@ pre {
 :root {
   --landing-progress: 0;
   --page-progress: 0;
-  --sunset: #6b4f3c;
-  --sun-glow: #8b6a58;
-  --amber: #6b5b38;
-  --warm-night: #121212;
-}
-
-/* Botón de selección de landing oculto en móvil/desktop */
-.topnav-page-select,
-.topnav-actions > button:first-child {
-  display: none !important;
+  --sunset: #d45e37;
+  --sun-glow: #e07a47;
+  --amber: #dcae44;
+  --warm-night: #172124;
 }
 
 [data-reveal] {
