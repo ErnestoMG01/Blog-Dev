@@ -3688,7 +3688,22 @@ html[data-theme='twilight'] .project-narrative h3 {
   }
   .project-narrative h3 {
     margin-top: 40px;
-    font-size: 55px;
+    font-size: clamp(36px, 12vw, 55px);
+    overflow-wrap: anywhere;
+  }
+  .project-showcase > *,
+  .timeline-layout > *,
+  .event-cards-column,
+  .credential-readable-list,
+  .event-readable-card,
+  .credential-readable-card,
+  .event-card-body,
+  .credential-card-copy {
+    min-width: 0;
+  }
+  .event-card-body h3,
+  .credential-card-copy h3 {
+    overflow-wrap: anywhere;
   }
   .project-narrative > div:last-child {
     flex-direction: column;
