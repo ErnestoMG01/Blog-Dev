@@ -1423,7 +1423,8 @@ pre {
     padding: 80px 15px;
   }
   .feed-header h2 {
-    font-size: 62px;
+    font-size: clamp(44px, 15vw, 62px);
+    overflow-wrap: anywhere;
   }
   .composer {
     grid-template-columns: 38px 1fr;
