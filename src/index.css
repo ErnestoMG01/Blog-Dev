@@ -1573,6 +1573,9 @@ pre {
 .topnav-brand span {
   color: #d45e37;
 }
+.topnav-brand .topnav-brand-word {
+  color: var(--ink);
+}
 .landing-topnav nav {
   display: flex;
   align-items: center;
@@ -1655,6 +1658,9 @@ html[data-theme='twilight'] .theme-icon-btn:hover {
   height: 2px;
   background: var(--ink);
   margin: 4px 0;
+}
+.topnav-mobile-blog {
+  display: none;
 }
 
 /* Author Portrait Frame in Hero */
@@ -2549,6 +2555,12 @@ html[data-theme='twilight'] .theme-icon-btn:hover {
   gap: 44px;
   align-items: center;
 }
+.journal-copy-col {
+  min-width: 0;
+}
+.journal-stage-grid > * {
+  min-width: 0;
+}
 .journal-copy-col > span {
   display: block;
   font-size: 9px;
@@ -2939,8 +2951,51 @@ html[data-theme='twilight'] .theme-icon-btn:hover {
   .metrics-table-head {
     display: none;
   }
-  .metrics-table-row {
-    grid-template-columns: 32px 1fr auto;
+  .metrics-table-wrap {
+    gap: 10px;
+  }
+  .metrics-table-row:not(.metrics-table-head) {
+    grid-template-columns: 1fr 1fr;
+    gap: 10px 16px;
+    padding: 14px;
+    margin-bottom: 10px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: var(--surface-2);
+  }
+  .metrics-table-row > .metric-index {
+    grid-column: 1;
+    grid-row: 1;
+    color: var(--stone);
+  }
+  .metrics-table-row > .metric-status {
+    grid-column: 2;
+    grid-row: 1;
+    justify-self: end;
+    color: var(--green);
+  }
+  .metrics-table-row > .metric-title {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    font-size: 14px;
+  }
+  .metrics-table-row > [data-label]::before {
+    content: attr(data-label);
+    display: block;
+    margin-bottom: 4px;
+    color: var(--stone);
+    font: 700 7px/1 var(--font-mono);
+    letter-spacing: 0.08em;
+  }
+  .metrics-table-row > .metric-progress {
+    grid-column: 1 / -1;
+  }
+  .metrics-table-row > .metric-action {
+    grid-column: 1 / -1;
+    justify-self: start;
+    width: 100%;
+    padding-top: 9px;
+    border-top: 1px solid var(--line);
   }
 }
 
@@ -3265,6 +3320,11 @@ html[data-theme='twilight'] .project-narrative h3 {
   gap: 18px;
   flex-wrap: wrap;
 }
+.studio-user-form {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
 .studio-session-actions button {
   margin-top: 20px;
   padding: 8px 0;
@@ -3521,6 +3581,60 @@ html[data-theme='twilight'] .project-narrative h3 {
 }
 
 @media (max-width: 680px) {
+  .landing-topnav {
+    left: 12px;
+    right: 12px;
+    padding: 0 10px;
+    gap: 8px;
+  }
+  .topnav-brand {
+    font-size: 18px;
+    flex: 0 0 auto;
+  }
+  .topnav-brand-word {
+    display: none;
+  }
+  .topnav-actions {
+    flex: 1 1 auto;
+    min-width: 0;
+    justify-content: flex-end;
+    gap: 6px;
+  }
+  .topnav-page-select {
+    flex: 1 1 60px;
+    width: auto;
+    min-width: 0;
+    max-width: 200px;
+  }
+  .landing-topnav .topnav-pill {
+    display: none;
+  }
+  .theme-icon-btn,
+  .topnav-burger {
+    width: 34px;
+    height: 34px;
+    flex: 0 0 34px;
+  }
+  .landing-topnav nav.is-open .topnav-mobile-blog {
+    display: block;
+    margin-top: 6px;
+    padding: 11px 12px;
+    background: #173e46;
+    color: var(--paper);
+    border: 1.5px solid var(--ink);
+    box-shadow: 3px 3px 0 var(--ink);
+    text-align: center;
+    font: 700 10px/1 var(--font-mono);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .hero-copy h1 {
+    font-size: clamp(52px, 18vw, 70px);
+  }
+  .journal-copy-col h2 {
+    font-size: clamp(42px, 13vw, 68px);
+    overflow-wrap: break-word;
+  }
   .story-section {
     min-height: auto;
     padding: 85px 22px;
@@ -3661,6 +3775,65 @@ html[data-theme='twilight'] .project-narrative h3 {
   }
   .article-side-note {
     display: none;
+  }
+  .studio-heading h1 {
+    font-size: clamp(54px, 18vw, 74px);
+  }
+  .studio-scope-bar {
+    margin: 0 16px 14px;
+    padding: 12px;
+    gap: 10px;
+  }
+  .scope-chips {
+    width: 100%;
+  }
+  .scope-chips button {
+    min-height: 38px;
+  }
+  .studio-scope-bar .range-tabs {
+    width: 100%;
+    gap: 6px;
+  }
+  .studio-scope-bar .range-tabs button {
+    flex: 1 1 0;
+    min-height: 38px;
+    padding: 9px 6px;
+    font-size: 9px;
+  }
+  .studio-scope-bar .owner-filter-tabs button {
+    flex: 1 1 100%;
+  }
+  .analytics-card header {
+    flex-direction: column;
+    gap: 10px;
+  }
+  .analytics-card header > .range-tabs {
+    width: 100%;
+    gap: 6px;
+  }
+  .analytics-card header > .range-tabs button {
+    flex: 1 1 0;
+    min-height: 38px;
+    padding: 9px 6px;
+    font-size: 9px;
+  }
+  .studio-session-actions {
+    gap: 12px;
+  }
+  .studio-session-actions button,
+  .studio-session-actions a {
+    margin-top: 0;
+  }
+  .metrics-table-tools {
+    width: 100%;
+  }
+  .metrics-table-tools input,
+  .metrics-table-tools button {
+    width: 100%;
+    min-width: 0;
+  }
+  .studio-user-form {
+    grid-template-columns: 1fr;
   }
 }
 

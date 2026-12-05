@@ -329,7 +329,8 @@ export default function Blog() {
 
       <header className="landing-topnav" aria-label="Menú de secciones de la landing">
         <a className="topnav-brand" href="#top" onClick={(e) => scrollToId("top", e)}>
-          EM<span>/</span>PORTAFOLIO
+          EM<span className="topnav-brand-slash">/</span>
+          <span className="topnav-brand-word">PORTAFOLIO</span>
         </a>
         <nav className={mobileMenuOpen ? "is-open" : ""}>
           {navItems.map((item) => (
@@ -345,6 +346,13 @@ export default function Blog() {
               {item.label}
             </a>
           ))}
+          <Link
+            to="/blog"
+            className="topnav-mobile-blog"
+            onClick={() => setMobileMenuOpen(false)}
+          >
+            BITÁCORA ↗
+          </Link>
         </nav>
         <div className="topnav-actions">
           {landings.length > 1 && (

@@ -749,7 +749,11 @@ export default function StudioPage() {
             </button>
           ))}
         </div>
-        <div className="range-tabs" role="group" aria-label="Filtro de vistas propias">
+        <div
+          className="range-tabs owner-filter-tabs"
+          role="group"
+          aria-label="Filtro de vistas propias"
+        >
           <button
             type="button"
             className={excludeOwnViews ? "active" : ""}
@@ -1096,16 +1100,27 @@ export default function StudioPage() {
               const readProgress = Math.min(96, Math.max(52, 64 + ((post.id * 9) % 30)));
               return (
                 <div className="metrics-table-row" key={post.id}>
-                  <span className="mono">0{index + 1}</span>
-                  <strong>{post.title}</strong>
-                  <span className="mono">{post.status.toUpperCase()}</span>
-                  <span className="mono">{scaledViews.toLocaleString("es-MX")}</span>
-                  <span className="mono">{uniqueReads.toLocaleString("es-MX")}</span>
-                  <span className="mono">{readTime} min</span>
-                  <div>
+                  <span className="mono metric-index">0{index + 1}</span>
+                  <strong className="metric-title">{post.title}</strong>
+                  <span className="mono metric-status" data-label="ESTADO">
+                    {post.status.toUpperCase()}
+                  </span>
+                  <span className="mono" data-label={`VISTAS (${range})`}>
+                    {scaledViews.toLocaleString("es-MX")}
+                  </span>
+                  <span className="mono" data-label="ÚNICOS (EST.)">
+                    {uniqueReads.toLocaleString("es-MX")}
+                  </span>
+                  <span className="mono" data-label="RETENCIÓN">
+                    {readTime} min
+                  </span>
+                  <div className="metric-progress" data-label="PROGRESO DE LECTURA">
                     <BlockProgress value={readProgress} label={`${readProgress}%`} />
                   </div>
-                  <Link to={`/admin/drafts/${post.id}`} className="mono">
+                  <Link
+                    to={`/admin/drafts/${post.id}`}
+                    className="mono metric-action"
+                  >
                     Editar ↗
                   </Link>
                 </div>
@@ -1184,10 +1199,7 @@ export default function StudioPage() {
               </div>
             ))}
           </div>
-          <form
-            onSubmit={handleCreateUser}
-            style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}
-          >
+          <form onSubmit={handleCreateUser} className="studio-user-form">
             <input
               value={newUserName}
               onChange={(e) => setNewUserName(e.target.value)}
