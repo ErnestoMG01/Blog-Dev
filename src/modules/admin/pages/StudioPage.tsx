@@ -264,7 +264,8 @@ export default function StudioPage() {
   );
   const [messages, setMessages] = useState<ContactMessage[]>([]);
   const [users, setUsers] = useState<AdminUser[]>([]);
-  const [selectedLandingId, setSelectedLandingId] = useState<string>("all");
+  // El Studio muestra el consolidado de todas las páginas.
+  const [selectedLandingId] = useState<string>("all");
   const [histogramMode, setHistogramMode] = useState<"landings" | "posts">("posts");
   const [postQuery, setPostQuery] = useState("");
   const [range, setRange] = useState("30D");
@@ -287,7 +288,11 @@ export default function StudioPage() {
         portfolioService.listContactMessages().catch(() => []),
         portfolioService.listUsers().catch(() => []),
       ]);
-      if (portfolioData?.sections?.length) setSections(portfolioData.sections);
+      if (portfolioData?.sections?.length) {
+        setSections(
+          portfolioData.sections.filter((section) => section.section_key !== "top-copy"),
+        );
+      }
       setMetrics(metricsData);
       const themeLandings = portfolioData?.theme?.site_meta?.managed_landings;
       const metricsLandings = metricsData?.managed_landings ?? metricsData?.landings;
@@ -729,26 +734,6 @@ export default function StudioPage() {
       </section>
 
       <section className="studio-scope-bar">
-        <div className="scope-chips">
-          <button
-            type="button"
-            className={selectedLandingId === "all" ? "active" : ""}
-            onClick={() => setSelectedLandingId("all")}
-          >
-            Todas las páginas ({landings.length})
-          </button>
-          {landings.map((item) => (
-            <button
-              type="button"
-              key={item.id}
-              className={selectedLandingId === item.id ? "active" : ""}
-              onClick={() => setSelectedLandingId(item.id)}
-            >
-              <i style={{ backgroundColor: item.color }} />
-              {item.name} <small>({item.path})</small>
-            </button>
-          ))}
-        </div>
         <div
           className="range-tabs owner-filter-tabs"
           role="group"
@@ -760,7 +745,6 @@ export default function StudioPage() {
             onClick={toggleExcludeOwnViews}
             aria-pressed={excludeOwnViews}
             title="Excluye del cálculo las visitas registradas con tu sesión de administrador. Las visitas anteriores a este cambio permanecen en el histórico."
-            style={{ padding: "7px 12px", fontSize: 9, fontWeight: 700, letterSpacing: "0.06em" }}
           >
             {excludeOwnViews ? "MOSTRAR MIS VISTAS" : "EXCLUIR MIS VISTAS"}
           </button>
@@ -1253,18 +1237,7 @@ export default function StudioPage() {
                 fontSize: 12,
               }}
             />
-            <button
-              type="submit"
-              style={{
-                gridColumn: "1 / -1",
-                padding: 10,
-                background: "var(--coral)",
-                color: "var(--charcoal)",
-                border: 0,
-                fontWeight: 700,
-                fontSize: 11,
-              }}
-            >
+            <button type="submit" className="studio-primary-btn">
               + REGISTRAR USUARIO
             </button>
           </form>

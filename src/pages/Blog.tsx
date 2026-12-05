@@ -247,7 +247,10 @@ export default function Blog() {
   const blog = byKind.blog;
   const contact = byKind.contact;
   const customSections = useMemo(
-    () => sections.filter((s) => s.section_type === "custom"),
+    () =>
+      sections.filter(
+        (s) => s.section_type === "custom" && s.section_key !== "top-copy",
+      ),
     [sections],
   );
 
