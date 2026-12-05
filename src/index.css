@@ -10,21 +10,21 @@
 
 
 :root {
-  --charcoal: #181a1e;
-  --surface: #262930;
-  --surface-2: #1e2025;
-  --line: #353942;
+  --charcoal: #0d0f11;
+  --surface: #14161a;
+  --surface-2: #0d1014;
+  --line: #2a2d35;
   --cream: #f8f3ec;
-  --stone: #b5b4ac;
+  --stone: #8b8a85;
   --slate: #526488;
-  --coral: #ff5e54;
-  --green: #2bbf5d;
-  --azure: #1283eb;
-  --lemon: #ffe459;
-  --purple: #7b61ff;
-  --ink: #172124;
-  --paper: #e9ddc6;
-  --teal: #2e666b;
+  --coral: #ff6b6b;
+  --green: #48bb78;
+  --azure: #38bdf8;
+  --lemon: #f6e05e;
+  --purple: #a78bfa;
+  --ink: #0d0f11;
+  --paper: #24272e;
+  --teal: #319795;
 }
 
 * {
@@ -1518,10 +1518,16 @@ pre {
 :root {
   --landing-progress: 0;
   --page-progress: 0;
-  --sunset: #d45e37;
-  --sun-glow: #e07a47;
-  --amber: #dcae44;
-  --warm-night: #172124;
+  --sunset: #6b4f3c;
+  --sun-glow: #8b6a58;
+  --amber: #6b5b38;
+  --warm-night: #121212;
+}
+
+/* Botón de selección de landing oculto en móvil/desktop */
+.topnav-page-select,
+.topnav-actions > button:first-child {
+  display: none !important;
 }
 
 [data-reveal] {
@@ -1637,14 +1643,14 @@ pre {
   color: #172124;
 }
 html[data-theme='twilight'] .theme-icon-btn {
-  background: #262930;
+  background: #181a1e;
   color: #f8f3ec;
-  border-color: rgba(248, 243, 236, 0.35);
+  border-color: rgba(248, 243, 236, 0.2);
   box-shadow: 3px 3px 0 #0f1114;
 }
 html[data-theme='twilight'] .theme-icon-btn:hover {
-  background: #dcae44;
-  color: #181a1e;
+  background: #4a3b2a;
+  color: #f8f3ec;
 }
 .topnav-burger {
   display: none;
